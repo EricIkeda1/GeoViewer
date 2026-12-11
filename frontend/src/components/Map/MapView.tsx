@@ -89,12 +89,14 @@ function createHousePoints(data: MapData | null): HousePoint[] {
 
 export default function MapView({ data, onLocate, year, onYearChange }: Props) {
   const [temporalData, setTemporalData] = useState<MapData | null>(null)
+  const [waterData, setWaterData] = useState<MapData | null>(null)
   const [loadingYear, setLoadingYear] = useState(false)
   const [forecastAvailable, setForecastAvailable] = useState(false)
   const [visibleHousePoints, setVisibleHousePoints] = useState<HousePoint[]>([])
   const [housesExiting, setHousesExiting] = useState(false)
   const geoJsonKey = useMemo(() => JSON.stringify(data), [data])
   const temporalKey = useMemo(() => JSON.stringify(temporalData), [temporalData])
+  const waterKey = useMemo(() => JSON.stringify(waterData), [waterData])
   const housePoints = useMemo(() => createHousePoints(temporalData), [temporalData])
 
   useEffect(() => {
@@ -115,6 +117,17 @@ export default function MapView({ data, onLocate, year, onYearChange }: Props) {
     const path = isForecast
       ? `/data/urban/forecast/urban_${year}.geojson`
       : `/data/urban/urban_${year}.geojson`
+    const waterPath = `/data/water/water_${year}.geojson`
+
+    fetch(waterPath, { signal: controller.signal })
+      .then((response) => response.ok ? response.json() as Promise<MapData> : null)
+      .then((json) => {
+        if (json?.type === 'FeatureCollection' && Array.isArray(json.features)) setWaterData(json)
+        else setWaterData(null)
+      })
+      .catch((error: unknown) => {
+        if (error instanceof Error && error.name !== 'AbortError') console.error('Não foi possível carregar a hidrografia histórica:', error)
+      })
 
     fetch(path, { signal: controller.signal })
       .then((response) => response.ok ? response.json() as Promise<MapData> : null)
@@ -150,6 +163,14 @@ export default function MapView({ data, onLocate, year, onYearChange }: Props) {
               layer.bindPopup(content || 'Elemento cartográfico')
             }} />
         )}
+        {waterData && waterData.features.length > 0 && (
+          <GeoJSON key={waterKey} data={waterData} style={() => ({
+            color: '#2389c9',
+            weight: 1.4,
+            fillColor: '#45b7e8',
+            fillOpacity: 0.42,
+          })} />
+        )}
         {temporalData && temporalData.features.length > 0 && (
           <GeoJSON key={temporalKey} data={temporalData} style={() => ({
             color: year > 2025 ? '#d97706' : '#4c9b79',
@@ -159,7 +180,7 @@ export default function MapView({ data, onLocate, year, onYearChange }: Props) {
           })} />
         )}
         {visibleHousePoints.map((house) => (
-          <Marker key={`${year}-${house.id}`} position={house.position} icon={housesExiting ? HOUSE_EXIT_ICON : HOUSE_ICON} />
+          <Marker key={house.id} position={house.position} icon={housesExiting ? HOUSE_EXIT_ICON : HOUSE_ICON} />
         ))}
         <MapControls onLocate={onLocate} />
       </MapContainer>
@@ -167,6 +188,8 @@ export default function MapView({ data, onLocate, year, onYearChange }: Props) {
         year={year}
         onYearChange={onYearChange}
         layerAvailable={Boolean(temporalData?.features.length)}
+        waterAvailable={Boolean(waterData?.features.length)}
+        waterFeatureCount={waterData?.features.length ?? 0}
         loading={loadingYear}
         forecastAvailable={forecastAvailable}
         houseCount={housePoints.length}
