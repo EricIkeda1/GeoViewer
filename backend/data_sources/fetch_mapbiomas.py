@@ -16,7 +16,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 import ee
-import geobr
+from ibge_boundary import IBGE_CODE, IBGE_ZIP_URL, load_ibge_municipality
 from dotenv import load_dotenv
 
 load_dotenv(Path(__file__).resolve().parents[1] / ".env")
@@ -32,8 +32,7 @@ MAPBIOMAS_URL = (
     "https://brasil.mapbiomas.org/iniciativas-e-produtos/"
     "cobertura-e-uso-da-terra/areas-urbanizadas/urbanizacao-anual/"
 )
-IBGE_URL = "https://www.ibge.gov.br/geociencias/organizacao-do-territorio.html"
-MUNICIPALITY_CODE = 4110001  # Ibiporã - PR
+MUNICIPALITY_CODE = int(IBGE_CODE)  # Ibiporã - PR
 URBAN_CLASS = 24
 
 
@@ -47,16 +46,10 @@ def initialize_earth_engine(project: str) -> None:
 
 
 def municipality_geometry():
-    municipalities = geobr.read_municipality(
-        code_muni=MUNICIPALITY_CODE,
-        year=2022,
-        simplified=True,
-    )
-    if municipalities.empty:
-        raise RuntimeError("O IBGE/geobr não retornou o limite municipal de Ibiporã.")
-    municipality = municipalities.to_crs("EPSG:4326")
-    geojson = json.loads(municipality.to_json())
-    return ee.Geometry(geojson["features"][0]["geometry"])
+    """Carrega o limite oficial IBGE 2025 e converte para geometria do Earth Engine."""
+    municipality = load_ibge_municipality()
+    geometry = municipality.geometry.iloc[0].__geo_interface__
+    return ee.Geometry(geometry)
 
 
 def fetch_yearly_urban_area(region, start_year: int, end_year: int) -> list[dict]:
@@ -161,8 +154,8 @@ def main() -> None:
         "mapbiomas_product_url": MAPBIOMAS_URL,
         "urban_class_id": URBAN_CLASS,
         "spatial_resolution_m": 30,
-        "boundary_source": "IBGE municipal mesh 2022 via geobr",
-        "boundary_source_url": IBGE_URL,
+        "boundary_source": "IBGE Malha Municipal Digital 2025 - Paraná",
+        "boundary_source_url": IBGE_ZIP_URL,
         "retrieved_at_utc": datetime.now(timezone.utc).isoformat(),
         "output_file": str(args.output),
         "note": (
