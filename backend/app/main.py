@@ -17,6 +17,11 @@ logger.setLevel(logging.INFO)
 
 from .schemas import PredictionRequest, PredictionResponse
 
+try:
+    from data_sources.ibge_boundary import load_ibge_municipality
+except ImportError:
+    load_ibge_municipality = None
+
 ROOT = Path(__file__).resolve().parents[1]
 ARTIFACTS = ROOT / "artifacts"
 METADATA_PATH = ARTIFACTS / "model_metadata.json"
@@ -117,6 +122,29 @@ def predict(model_name: str, request: PredictionRequest) -> PredictionResponse:
     )
 
 
+@lru_cache(maxsize=1)
+def _municipality_geometry():
+    """Carrega a geometria oficial IBGE de Ibiporã em WGS84."""
+    if load_ibge_municipality is None:
+        raise RuntimeError("Módulo de limite municipal do IBGE indisponível.")
+    municipality = load_ibge_municipality()
+    return municipality
+
+
+@app.get("/boundary")
+def municipality_boundary() -> dict:
+    """Entrega o limite oficial usado como referência espacial única."""
+    try:
+        municipality = _municipality_geometry()
+        return json.loads(municipality.to_json())
+    except Exception as exc:
+        logger.exception("Não foi possível carregar o limite municipal do IBGE.")
+        raise HTTPException(
+            status_code=503,
+            detail=f"Limite municipal do IBGE indisponível: {exc}",
+        ) from exc
+
+
 @lru_cache(maxsize=20)
 def _landsat_tile_url(year: int) -> tuple[str, int]:
     """Cria um mosaico anual Landsat para visualização histórica de Ibiporã."""
@@ -127,7 +155,8 @@ def _landsat_tile_url(year: int) -> tuple[str, int]:
         raise RuntimeError("EE_PROJECT_ID não está configurado em backend/.env.")
 
     ee.Initialize(project=project)
-    center = ee.Geometry.Point([-51.048, -23.269])
+    municipality = _municipality_geometry()
+    region = ee.Geometry(municipality.geometry.iloc[0].__geo_interface__)
 
     def mask_clouds(image):
         qa = image.select("QA_PIXEL")
@@ -164,7 +193,7 @@ def _landsat_tile_url(year: int) -> tuple[str, int]:
         collections.append(
             ee.ImageCollection("LANDSAT/LT05/C02/T1_L2")
             .filterDate(start, end)
-            .filterBounds(center)
+            .filterBounds(region)
             .map(prepare_landsat_57)
         )
         collections.append(
@@ -196,7 +225,7 @@ def _landsat_tile_url(year: int) -> tuple[str, int]:
     if image_count == 0:
         raise RuntimeError(f"Não há cenas Landsat disponíveis para {year} nessa região.")
 
-    composite = collection.median()
+    composite = collection.median().clip(region)
     map_info = composite.getMapId({
         "bands": ["red", "green", "blue"],
         "min": 0.02,
