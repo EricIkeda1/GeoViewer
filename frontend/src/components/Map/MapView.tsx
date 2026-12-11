@@ -167,7 +167,7 @@ export default function MapView({ data, onLocate, year, onYearChange }: Props) {
   return (
     <div className="map-shell">
       <MapContainer center={[-23.269, -51.048]} zoom={13} minZoom={3} maxZoom={20} zoomControl={false} scrollWheelZoom className="leaflet-map">
-        <TileLayer attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors' url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" />
+        <TileLayer attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors' url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" opacity={0.24} />
         {data && data.features.length > 0 && (
           <GeoJSON key={geoJsonKey} data={data} style={() => ({ color: '#2563eb', weight: 2, fillColor: '#60a5fa', fillOpacity: 0.12 })}
             onEachFeature={(feature, layer: Layer) => {
@@ -216,7 +216,7 @@ export default function MapView({ data, onLocate, year, onYearChange }: Props) {
         forecastAvailable={forecastAvailable}
         houseCount={housePoints.length}
       />
-      <div className="map-attribution-note">Mapa-base © OpenStreetMap</div>
+      <div className="map-attribution-note">Base atual © OpenStreetMap · camadas coloridas históricas</div>
     </div>
   )
 }
