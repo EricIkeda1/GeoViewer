@@ -313,8 +313,11 @@ def super_resolution_tile(year: int, z: int, x: int, y: int) -> Response:
         from rio_tiler.io import Reader
 
         with Reader(str(raster_path)) as raster:
-            tile = raster.tile(x, y, z)
-            content = tile.render(img_format="PNG")
+            tile = raster.tile(x, y, z, bands=(1, 2, 3))
+            content = tile.render(
+                img_format="PNG",
+                rescale=((200, 3000), (200, 3000), (200, 3000)),
+            )
         return Response(content=content, media_type="image/png")
     except ImportError as exc:
         raise HTTPException(
