@@ -93,6 +93,8 @@ function App() {
             <kbd>⌘ K</kbd>
           </div>
 
+          <input ref={fileInput} type="file" accept=".geojson,.json,application/geo+json,application/json" hidden onChange={(event) => void handleFile(event.target.files?.[0])} />
+
           <div className="tabs">
             <button className={activeTab === 'layers' ? 'tab active' : 'tab'} onClick={() => setActiveTab('layers')}><Layers3 size={15} /> Camadas</button>
             <button className={activeTab === 'data' ? 'tab active' : 'tab'} onClick={() => setActiveTab('data')}><Database size={15} /> Dados</button>
@@ -106,7 +108,6 @@ function App() {
               <span className={data ? 'layer-state loaded' : 'layer-state'}>{data ? <Check size={13} /> : '—'}</span>
             </div>
             <button className="upload-button" onClick={() => fileInput.current?.click()}><Upload size={16} /> Importar camada <span>GeoJSON</span></button>
-            <input ref={fileInput} type="file" accept=".geojson,.json,application/geo+json,application/json" hidden onChange={(event) => void handleFile(event.target.files?.[0])} />
             <div className="helper-card"><Info size={16} /><p>Adicione arquivos <strong>.geojson</strong> para visualizar feições, geometrias e atributos no mapa.</p></div>
           </div> : <div className="panel-content">
             <div className="section-label"><span>FONTE DE DADOS</span></div>
