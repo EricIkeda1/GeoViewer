@@ -122,9 +122,16 @@ Consulte [backend/ml/README.md](backend/ml/README.md) para o contrato do dataset
 - [x] Métricas de avaliação e validação por grupos espaciais.
 - [x] Documentação do contrato de dados e prevenção de vazamento temporal.
 - [ ] Inspecionar e converter a base cartográfica municipal.
-- [ ] Obter e preparar séries históricas de uso e cobertura do solo.
+- [x] Criar integração de coleta da série oficial MapBiomas Collection 11 via Google Earth Engine, recortada pelo limite municipal do IBGE.
+- [ ] Executar a coleta autenticada e exportar os rasters anuais para montar as amostras por célula.
 - [ ] Construir grade territorial e variáveis explicativas.
-- [ ] Treinar, validar e calibrar os modelos com dados reais.
+- [ ] Treinar, validar e calibrar os modelos com dados reais e comparação temporal/espacial com o MapBiomas.
 - [ ] Integrar probabilidades ao mapa e implementar o simulador de cenários.
 
 **Importante:** probabilidades e cenários serão estimativas experimentais, não previsões oficiais ou garantias de ocupação. A divulgação da base cartográfica municipal depende da verificação das condições de uso e licença.
+
+### Coleta e comparação com dados oficiais
+
+A coleta automatizada está documentada em [backend/data_sources/README.md](backend/data_sources/README.md). O script consulta a série MapBiomas Collection 11 (1985-2025, classe urbana 24, resolução de 30 m) pelo Google Earth Engine e utiliza o limite municipal do IBGE para Ibiporã. A execução requer autenticação e um projeto Google Earth Engine configurado pelo usuário.
+
+A comparação dos algoritmos será feita no mesmo período histórico reservado para teste. O pipeline agora prioriza holdout temporal e espacial quando o CSV contém `observation_year` e `spatial_group`. O repositório contém a integração, mas os dados ainda precisam ser efetivamente coletados e os modelos treinados; portanto, ainda não há métricas nem previsões reais.
