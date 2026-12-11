@@ -51,9 +51,24 @@ def predict(model_name: str, request: PredictionRequest) -> PredictionResponse:
             detail="Modelo ainda não treinado. Consulte backend/ml/README.md.",
         )
 
+    metadata = load_metadata()
+    expected_features = metadata.get("feature_columns", [])
+    if not expected_features:
+        raise HTTPException(status_code=409, detail="Metadados de treinamento incompletos.")
+
+    missing = [name for name in expected_features if name not in request.features]
+    if missing:
+        raise HTTPException(
+            status_code=422,
+            detail={"message": "Características obrigatórias ausentes.", "missing": missing},
+        )
+
     try:
         model = joblib.load(model_path)
-        row = pd.DataFrame([request.features])
+        row = pd.DataFrame(
+            [{name: request.features[name] for name in expected_features}],
+            columns=expected_features,
+        )
         probability = float(model.predict_proba(row)[0][1])
     except Exception as exc:
         raise HTTPException(
