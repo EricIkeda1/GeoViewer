@@ -113,3 +113,24 @@ O preparador organiza os arquivos em `frontend/public/data/urban/urban_ANO.geojs
 A classe de água representa pixels classificados como rio, lago e oceano no produto de cobertura e uso da terra. Corpos estreitos ou pequenos podem não ser detectados na resolução de 30 m, e a classificação anual não substitui uma base hidrográfica cadastral.
 
 A Coleção 11 não fornece eixos de ruas históricos. A camada de ruas precisa de outra fonte com data explícita (cartas topográficas, plantas municipais ou imagens aéreas/satélite históricas). Não use a rede atual do OpenStreetMap como se fosse histórica. Imagens Landsat podem ajudar a comparar a ocupação ao longo do tempo, mas sua resolução não permite afirmar a existência de cada rua urbana estreita.
+
+
+## Ruas históricas (OpenStreetMap / ohsome)
+
+O script `fetch_osm_historical_roads.py` consulta snapshots anuais da malha viária no OpenStreetMap por meio da API ohsome v2. A série histórica da base OSM começa em 08/10/2007; por isso, o script trabalha de 2008 em diante. A ausência de uma via num snapshot significa apenas que ela não estava mapeada no OSM naquele momento — não prova que ela não existia fisicamente.
+
+A API v2 exige uma chave gratuita. Gere a chave na documentação do [ohsome API](https://docs.ohsome.org/ohsome-api/v2/) e salve-a em `OHSOME_API_KEY` no arquivo local `backend/.env` (nunca publique essa chave).
+
+Execute a partir da pasta `backend`:
+
+```powershell
+python data_sources/fetch_osm_historical_roads.py
+```
+
+Por padrão, o script busca snapshots anuais de 2008 a 2025 e grava `frontend/public/data/roads/roads_ANO.geojson`. Para testar um intervalo menor:
+
+```powershell
+python data_sources/fetch_osm_historical_roads.py --start-year 2015 --end-year 2025
+```
+
+Atribuição: © OpenStreetMap contributors, licença ODbL. A linha de base OSM exibida no mapa é atual e foi atenuada para contexto; somente a camada laranja é o snapshot histórico selecionado.
