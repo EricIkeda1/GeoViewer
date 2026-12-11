@@ -16,6 +16,9 @@ from pathlib import Path
 
 import ee
 import geobr
+from dotenv import load_dotenv
+
+load_dotenv(Path(__file__).resolve().parents[1] / ".env")
 
 ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_OUTPUT = ROOT / "data" / "processed" / "mapbiomas_ibipora_urban_area.csv"
@@ -113,7 +116,11 @@ def main() -> None:
     parser = argparse.ArgumentParser(
         description="Obtém a série oficial de área urbanizada de Ibiporã."
     )
-    parser.add_argument("--ee-project", required=True, help="ID de um projeto Google Cloud habilitado no Earth Engine.")
+    parser.add_argument(
+        "--ee-project",
+        default=None,
+        help="ID do projeto Google Cloud. Se omitido, usa EE_PROJECT_ID do arquivo .env.",
+    )
     parser.add_argument("--start-year", type=int, default=1985)
     parser.add_argument("--end-year", type=int, default=2025)
     parser.add_argument("--output", type=Path, default=DEFAULT_OUTPUT)
@@ -125,10 +132,17 @@ def main() -> None:
     parser.add_argument("--drive-folder", default="GeoViewer_MapBiomas")
     args = parser.parse_args()
 
+    ee_project = args.ee_project or __import__("os").getenv("EE_PROJECT_ID")
+    if not ee_project:
+        parser.error(
+            "Informe --ee-project ou configure EE_PROJECT_ID no arquivo backend/.env. "
+            "Use backend/.env.example como modelo."
+        )
+
     if not (1985 <= args.start_year <= args.end_year <= 2025):
         parser.error("O intervalo deve estar entre 1985 e 2025, com início <= fim.")
 
-    initialize_earth_engine(args.ee_project)
+    initialize_earth_engine(ee_project)
     region = municipality_geometry()
     records = fetch_yearly_urban_area(region, args.start_year, args.end_year)
 
