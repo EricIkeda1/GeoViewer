@@ -12,6 +12,8 @@ type Props = {
   onYearChange: (year: number) => void
 }
 
+type SatelliteResponse = { year: number; available: boolean; tile_url?: string; source?: string; resolution_m?: number; image_count?: number }
+
 type TimelineResponse = {
   year: number
   source: string
@@ -33,12 +35,16 @@ export default function MapView({ data, onLocate, year, onYearChange }: Props) {
   const lastCounts = useRef<{ urban: number; water: number } | null>(null)
   const [forecastAvailable, setForecastAvailable] = useState(false)
   const [showReferenceMap, setShowReferenceMap] = useState(true)
+  const [satelliteTileUrl, setSatelliteTileUrl] = useState<string | null>(null)
+  const [satelliteStatus, setSatelliteStatus] = useState('Buscando imagem histórica Landsat…')
 
   useEffect(() => {
     const controller = new AbortController()
     setUrbanData(null)
     setWaterData(null)
     setForecastAvailable(false)
+    setSatelliteTileUrl(null)
+    setSatelliteStatus('Buscando imagem histórica Landsat…')
     setLoadError('')
     setUpdatedNotice(false)
     setLoadingYear(true)
@@ -59,6 +65,31 @@ export default function MapView({ data, onLocate, year, onYearChange }: Props) {
         setForecastAvailable(year > 2025 && Boolean(result.urban?.features.length))
         lastCounts.current = result.counts
         setUpdatedNotice(true)
+        if (year >= 1985 && year <= 2025) {
+          fetch(`${API_BASE}/timeline/${year}/satellite`, { signal: controller.signal, cache: 'no-store' })
+            .then(async (response) => {
+              if (!response.ok) {
+                const body = await response.json().catch(() => null)
+                throw new Error(body?.detail || `Imagem histórica indisponível (HTTP ${response.status})`)
+              }
+              return response.json() as Promise<SatelliteResponse>
+            })
+            .then((satellite) => {
+              if (controller.signal.aborted) return
+              setSatelliteTileUrl(satellite.tile_url ?? null)
+              setSatelliteStatus(satellite.available
+                ? `Imagem Landsat · ${satellite.image_count ?? 0} cenas · resolução de 30 m`
+                : 'Imagem histórica não disponível')
+            })
+            .catch((error: unknown) => {
+              if (error instanceof Error && error.name !== 'AbortError') {
+                setSatelliteStatus('Imagem histórica indisponível; exibindo mapa de referência atual')
+                console.warn(`Imagem Landsat de ${year} indisponível:`, error.message)
+              }
+            })
+        } else {
+          setSatelliteStatus('Imagens históricas disponíveis de 1985 a 2025')
+        }
       })
       .catch((error: unknown) => {
         if (error instanceof Error && error.name !== 'AbortError') {
@@ -87,12 +118,21 @@ export default function MapView({ data, onLocate, year, onYearChange }: Props) {
   return (
     <div className="map-shell">
       <MapContainer center={[-23.269, -51.048]} zoom={13} minZoom={3} maxZoom={20} zoomControl={false} scrollWheelZoom className="leaflet-map">
-        {showReferenceMap && (
+        {!satelliteTileUrl && showReferenceMap && (
           <TileLayer
             attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
             url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
             subdomains="abc"
             maxZoom={20}
+          />
+        )}
+        {satelliteTileUrl && (
+          <TileLayer
+            key={`landsat-${year}`}
+            url={satelliteTileUrl}
+            attribution='Imagery: <a href="https://www.usgs.gov/landsat-missions/landsat-collection-2">USGS/NASA Landsat Collection 2</a>'
+            maxZoom={18}
+            opacity={1}
           />
         )}
         {data && data.features.length > 0 && (
@@ -159,12 +199,14 @@ export default function MapView({ data, onLocate, year, onYearChange }: Props) {
         onClick={() => setShowReferenceMap((visible) => !visible)}
         aria-pressed={showReferenceMap}
       >
-        {showReferenceMap ? 'Ocultar mapa de referência' : 'Mostrar mapa de referência'}
+        {satelliteTileUrl ? 'Imagem histórica Landsat ativa' : showReferenceMap ? 'Ocultar mapa de referência' : 'Mostrar mapa de referência'}
       </button>
       <div className="map-attribution-note">
-        {showReferenceMap
-          ? 'Mapa-base atual para orientação — ruas e água não representam o ano selecionado'
-          : 'Fundo neutro — somente camadas históricas disponíveis'}
+        {satelliteTileUrl
+          ? satelliteStatus
+          : showReferenceMap
+            ? `Mapa-base atual para orientação — ${satelliteStatus}`
+            : satelliteStatus}
       </div>
     </div>
   )
