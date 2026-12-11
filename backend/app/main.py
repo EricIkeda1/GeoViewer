@@ -199,21 +199,21 @@ def _landsat_tile_url(year: int) -> tuple[str, int]:
         collections.append(
             ee.ImageCollection("LANDSAT/LE07/C02/T1_L2")
             .filterDate(start, end)
-            .filterBounds(center)
+            .filterBounds(region)
             .map(prepare_landsat_57)
         )
     else:
         collections.append(
             ee.ImageCollection("LANDSAT/LC08/C02/T1_L2")
             .filterDate(start, end)
-            .filterBounds(center)
+            .filterBounds(region)
             .map(prepare_landsat_89)
         )
         if year >= 2021:
             collections.append(
                 ee.ImageCollection("LANDSAT/LC09/C02/T1_L2")
                 .filterDate(start, end)
-                .filterBounds(center)
+                .filterBounds(region)
                 .map(prepare_landsat_89)
             )
 
