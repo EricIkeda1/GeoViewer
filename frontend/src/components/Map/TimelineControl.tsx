@@ -1,5 +1,5 @@
 import { useMemo } from 'react'
-import { CalendarRange, Home, TrendingUp } from 'lucide-react'
+import { CalendarRange, TrendingUp } from 'lucide-react'
 
 type Props = {
   year: number
@@ -11,18 +11,28 @@ type Props = {
   roadFeatureCount: number
   loading: boolean
   forecastAvailable: boolean
-  houseCount: number
 }
 
 const FIRST_YEAR = 1985
 const LAST_YEAR = 2030
 const LAST_OBSERVED_YEAR = 2025
 
-export default function TimelineControl({ year, onYearChange, layerAvailable, waterAvailable, waterFeatureCount, roadsAvailable, roadFeatureCount, loading, forecastAvailable, houseCount }: Props) {
+export default function TimelineControl({
+  year,
+  onYearChange,
+  layerAvailable,
+  waterAvailable,
+  waterFeatureCount,
+  roadsAvailable,
+  roadFeatureCount,
+  loading,
+  forecastAvailable,
+}: Props) {
   const periodLabel = useMemo(
     () => year <= LAST_OBSERVED_YEAR ? 'Período histórico' : 'Cenário futuro',
     [year],
   )
+  const hasAnyLayer = layerAvailable || waterAvailable || roadsAvailable
 
   return (
     <section className="timeline-control" aria-label="Linha do tempo da expansão urbana">
@@ -35,17 +45,26 @@ export default function TimelineControl({ year, onYearChange, layerAvailable, wa
       </div>
 
       <div className="timeline-year-row"><span>ANO SELECIONADO</span><strong>{year}</strong></div>
-      <input className="timeline-range" type="range" min={FIRST_YEAR} max={LAST_YEAR} step={1} value={year}
-        onChange={(event) => onYearChange(Number(event.target.value))} aria-label="Selecionar ano da evolução urbana" />
+      <input
+        className="timeline-range"
+        type="range"
+        min={FIRST_YEAR}
+        max={LAST_YEAR}
+        step={1}
+        value={year}
+        onInput={(event) => onYearChange(Number(event.currentTarget.value))}
+        onChange={(event) => onYearChange(Number(event.currentTarget.value))}
+        aria-label="Selecionar ano da evolução urbana"
+      />
       <div className="timeline-years"><span>1985</span><span>2000</span><span>2015</span><span>2025</span><span>2030</span></div>
 
       <div className="timeline-metrics">
-        <span><Home size={13} /> {houseCount.toLocaleString('pt-BR')} símbolos ilustrativos</span>
-        <span>{loading ? 'Carregando camadas…' : layerAvailable || waterAvailable || roadsAvailable ? 'Camadas históricas disponíveis' : 'Camadas não disponíveis'}</span>
+        <span>{loading ? 'Atualizando o mapa…' : `Ano aplicado ao mapa: ${year}`}</span>
+        <span>{hasAnyLayer ? 'Dados do período disponíveis' : 'Dados deste ano não encontrados'}</span>
       </div>
       <div className="timeline-layer-summary">
         <span className={layerAvailable ? 'available' : ''}>● Ocupação urbana</span>
-        <span className={waterAvailable ? 'available water' : ''}>● Rios e lagos ({waterFeatureCount.toLocaleString('pt-BR')})</span>
+        <span className={waterAvailable ? 'available water' : ''}>● Água ({waterFeatureCount.toLocaleString('pt-BR')})</span>
         <span className={roadsAvailable ? 'available roads' : ''}>● Ruas OSM ({roadFeatureCount.toLocaleString('pt-BR')})</span>
       </div>
       <div className="timeline-status">
@@ -53,11 +72,11 @@ export default function TimelineControl({ year, onYearChange, layerAvailable, wa
         <p>
           {year > LAST_OBSERVED_YEAR
             ? forecastAvailable
-              ? 'Cenário experimental de expansão. Não representa edificações reais.'
+              ? 'Cenário experimental de expansão; não representa edificações reais.'
               : 'Sem projeção disponível: o modelo ainda precisa ser treinado e validado.'
-            : layerAvailable || waterAvailable || roadsAvailable
-              ? 'Ocupação urbana e água vêm do MapBiomas. As ruas vêm de snapshots históricos do OpenStreetMap; ausência de registro não prova que a rua não existia. Casinhas são símbolos ilustrativos.'
-              : 'Aguardando os GeoJSONs anuais do MapBiomas. Nenhuma rua, lago ou construção será inventada.'}
+            : hasAnyLayer
+              ? 'As camadas exibidas correspondem ao ano selecionado. Ruas OSM representam registros históricos da base, não um cadastro oficial completo.'
+              : 'O ano selecionado mudou, mas os GeoJSONs desse período ainda não estão publicados em frontend/public/data. O mapa não inventa ruas, lagos ou edificações.'}
         </p>
       </div>
     </section>
