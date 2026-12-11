@@ -1,0 +1,5 @@
+# Instale depois de ativar o ambiente virtual do backend.
+# PyTorch pode exigir seleção de build CPU/CUDA conforme o equipamento.
+opensr-srgan==1.1.0
+rasterio>=1.4,<2
+rio-tiler>=7,<8
