@@ -10,3 +10,6 @@ dist-ssr
 !.vscode/extensions.json
 # Dados geoespaciais brutos baixados localmente
 data/raw/
+# Produtos intermediários de super-resolução (não versionar GeoTIFFs pesados)
+backend/data/raw/super_resolution/
+backend/data/processed/super_resolution/
