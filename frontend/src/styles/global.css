@@ -189,3 +189,10 @@ button:focus-visible, a:focus-visible, input:focus-visible { outline: 2px solid 
 
 @keyframes house-disappear { from { opacity: 1; transform: translateY(0) scale(1); } to { opacity: 0; transform: translateY(-7px) scale(.55); } }
 .urban-house-exit .urban-house-glyph { animation: house-disappear .2s ease-in both; }
+
+/* Indicadores das camadas históricas */
+.timeline-layer-summary { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 9px; color: #8292a6; font-size: 9px; }
+.timeline-layer-summary span { display: flex; align-items: center; gap: 5px; }
+.timeline-layer-summary .available { color: #8bc6a6; }
+.timeline-layer-summary .available.water { color: #77c9eb; }
+.timeline-layer-summary span:first-letter { color: #7890a9; }
