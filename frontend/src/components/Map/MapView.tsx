@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import type { Layer } from 'leaflet'
-import { GeoJSON, MapContainer, TileLayer } from 'react-leaflet'
+import { GeoJSON, MapContainer } from 'react-leaflet'
 import type { MapData } from '../../types/geojson'
 import MapControls from './MapControls'
 import TimelineControl from './TimelineControl'
@@ -33,7 +33,6 @@ async function loadGeoJson(path: string, signal: AbortSignal): Promise<MapData |
 export default function MapView({ data, onLocate, year, onYearChange }: Props) {
   const [urbanData, setUrbanData] = useState<MapData | null>(null)
   const [waterData, setWaterData] = useState<MapData | null>(null)
-  const [roadData, setRoadData] = useState<MapData | null>(null)
   const [loadingYear, setLoadingYear] = useState(false)
   const [forecastAvailable, setForecastAvailable] = useState(false)
 
@@ -47,20 +46,17 @@ export default function MapView({ data, onLocate, year, onYearChange }: Props) {
     // Limpa imediatamente o ano anterior para nunca misturar períodos.
     setUrbanData(null)
     setWaterData(null)
-    setRoadData(null)
     setForecastAvailable(false)
     setLoadingYear(true)
 
     Promise.all([
       loadGeoJson(urbanPath, controller.signal),
       loadGeoJson(`/data/water/water_${year}.geojson`, controller.signal),
-      loadGeoJson(`/data/roads/roads_${year}.geojson`, controller.signal),
     ])
-      .then(([urban, water, roads]) => {
+      .then(([urban, water]) => {
         if (controller.signal.aborted) return
         setUrbanData(urban)
         setWaterData(water)
-        setRoadData(roads)
         setForecastAvailable(isForecast && Boolean(urban?.features.length))
       })
       .catch((error: unknown) => {
@@ -77,12 +73,10 @@ export default function MapView({ data, onLocate, year, onYearChange }: Props) {
 
   const urbanAvailable = Boolean(urbanData?.features.length)
   const waterAvailable = Boolean(waterData?.features.length)
-  const roadsAvailable = Boolean(roadData?.features.length)
 
   return (
     <div className="map-shell">
       <MapContainer center={[-23.269, -51.048]} zoom={13} minZoom={3} maxZoom={20} zoomControl={false} scrollWheelZoom className="leaflet-map">
-        <TileLayer attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors' url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" opacity={0.24} />
         {data && data.features.length > 0 && (
           <GeoJSON data={data} style={() => ({ color: '#2563eb', weight: 2, fillColor: '#60a5fa', fillOpacity: 0.12 })}
             onEachFeature={(feature, layer: Layer) => {
@@ -90,13 +84,6 @@ export default function MapView({ data, onLocate, year, onYearChange }: Props) {
               const content = Object.entries(properties).map(([key, value]) => `<div><strong>${key}:</strong> ${String(value ?? '—')}</div>`).join('')
               layer.bindPopup(content || 'Elemento cartográfico')
             }} />
-        )}
-        {roadData && roadsAvailable && (
-          <GeoJSON key={`roads-${year}`} data={roadData} style={() => ({
-            color: '#f0a34a',
-            weight: 2.2,
-            opacity: 0.92,
-          })} />
         )}
         {waterData && waterAvailable && (
           <GeoJSON key={`water-${year}`} data={waterData} style={() => ({
@@ -120,7 +107,7 @@ export default function MapView({ data, onLocate, year, onYearChange }: Props) {
       <div className="map-year-indicator" aria-live="polite">
         <span>ANO EXIBIDO</span>
         <strong>{year}</strong>
-        <small>{loadingYear ? 'Atualizando mapa…' : urbanAvailable || waterAvailable || roadsAvailable ? 'Camadas do período carregadas' : 'Sem dados cartográficos deste ano'}</small>
+        <small>{loadingYear ? 'Atualizando mapa…' : urbanAvailable || waterAvailable ? 'Camadas do período carregadas' : 'Sem dados cartográficos deste ano'}</small>
       </div>
 
       <TimelineControl
@@ -129,12 +116,12 @@ export default function MapView({ data, onLocate, year, onYearChange }: Props) {
         layerAvailable={urbanAvailable}
         waterAvailable={waterAvailable}
         waterFeatureCount={waterData?.features.length ?? 0}
-        roadsAvailable={roadsAvailable}
-        roadFeatureCount={roadData?.features.length ?? 0}
+        roadsAvailable={false}
+        roadFeatureCount={0}
         loading={loadingYear}
         forecastAvailable={forecastAvailable}
       />
-      <div className="map-attribution-note">Base atual © OpenStreetMap · camadas temporais quando disponíveis</div>
+      <div className="map-attribution-note">Fundo neutro · apenas camadas do ano selecionado</div>
     </div>
   )
 }
