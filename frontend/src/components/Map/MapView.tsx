@@ -37,7 +37,7 @@ export default function MapView({ data, onLocate, year, onYearChange }: Props) {
   const [boundaryData, setBoundaryData] = useState<MapData | null>(null)
   const [boundaryError, setBoundaryError] = useState('')
   const [satelliteTileUrl, setSatelliteTileUrl] = useState<string | null>(null)
-  const [satelliteStatus, setSatelliteStatus] = useState('Buscando imagem histórica Landsat…')
+  const [satelliteStatus, setSatelliteStatus] = useState('Buscando imagem histórica…')
 
   useEffect(() => {
     const controller = new AbortController()
@@ -70,7 +70,7 @@ export default function MapView({ data, onLocate, year, onYearChange }: Props) {
     setWaterData(null)
     setForecastAvailable(false)
     setSatelliteTileUrl(null)
-    setSatelliteStatus('Buscando imagem histórica Landsat…')
+    setSatelliteStatus('Buscando imagem histórica…')
     setLoadError('')
     setUpdatedNotice(false)
     setLoadingYear(true)
@@ -104,7 +104,7 @@ export default function MapView({ data, onLocate, year, onYearChange }: Props) {
               if (controller.signal.aborted) return
               setSatelliteTileUrl(satellite.tile_url ?? null)
               setSatelliteStatus(satellite.available
-                ? `Imagem Landsat · ${satellite.image_count ?? 0} cenas · resolução de 30 m`
+                ? `${satellite.source?.includes('Sentinel') ? 'Sentinel-2' : 'Landsat'} · ${satellite.image_count ?? 0} cenas · resolução de ${satellite.resolution_m ?? '—'} m`
                 : 'Imagem histórica não disponível')
             })
             .catch((error: unknown) => {
@@ -146,10 +146,10 @@ export default function MapView({ data, onLocate, year, onYearChange }: Props) {
       <MapContainer center={[-23.269, -51.048]} zoom={13} minZoom={3} maxZoom={20} zoomControl={false} scrollWheelZoom className="leaflet-map">
         {satelliteTileUrl && (
           <TileLayer
-            key={`landsat-${year}`}
+            key={`satellite-${year}`}
             url={satelliteTileUrl}
             attribution='Imagery: <a href="https://www.usgs.gov/landsat-missions/landsat-collection-2">USGS/NASA Landsat Collection 2</a>'
-            maxZoom={18}
+            maxZoom={20}
             opacity={1}
           />
         )}
@@ -219,7 +219,7 @@ export default function MapView({ data, onLocate, year, onYearChange }: Props) {
         loadError={loadError}
       />
       <div className="map-reference-toggle" role="status">
-        {satelliteTileUrl ? 'Imagem histórica Landsat ativa' : 'Imagem histórica indisponível'}
+        {satelliteTileUrl ? 'Imagem histórica ativa' : 'Imagem histórica indisponível'}
       </div>
       <div className="map-attribution-note">
         {boundaryError ? `Limite IBGE: ${boundaryError}` : 'Referência espacial única: limite municipal oficial do IBGE · EPSG:4326'} · {satelliteStatus}
