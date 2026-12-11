@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
-import type { Layer } from 'leaflet'
-import { GeoJSON, MapContainer, TileLayer } from 'react-leaflet'
+import L, { type Layer } from 'leaflet'
+import { GeoJSON, MapContainer, TileLayer, useMap } from 'react-leaflet'
 import type { MapData } from '../../types/geojson'
 import MapControls from './MapControls'
 import TimelineControl from './TimelineControl'
@@ -24,6 +24,67 @@ type TimelineResponse = {
 }
 
 const API_BASE = (import.meta.env.VITE_API_URL || 'http://127.0.0.1:8000').replace(/\/$/, '')
+
+const IBIPORA_ORTHO_EXPORT =
+  'https://paranainterativo.pr.gov.br/interativo2/rest/services/Base_Cartografica/Base_Cartografica_Municipal_Ortofotos/MapServer/export'
+
+/**
+ * Ortofoto municipal de Ibiporã, agosto/2021, resolução nominal de 15 cm.
+ * O serviço ArcGIS exporta somente a área visível em alta densidade de pixels.
+ */
+function IbiporaOrthoLayer() {
+  const map = useMap()
+
+  useEffect(() => {
+    let overlay: L.ImageOverlay | null = null
+
+    const refresh = () => {
+      const bounds = map.getBounds()
+      const size = map.getSize()
+      const southWest = L.CRS.EPSG3857.project(bounds.getSouthWest())
+      const northEast = L.CRS.EPSG3857.project(bounds.getNorthEast())
+      const scale = Math.min(2, 4096 / Math.max(size.x, 1), 4096 / Math.max(size.y, 1))
+      const width = Math.max(256, Math.floor(size.x * scale))
+      const height = Math.max(256, Math.floor(size.y * scale))
+
+      const params = new URLSearchParams({
+        bbox: [southWest.x, southWest.y, northEast.x, northEast.y].join(','),
+        bboxSR: '3857',
+        imageSR: '3857',
+        size: `${width},${height}`,
+        format: 'jpg',
+        transparent: 'false',
+        dpi: '192',
+        layers: 'show:82',
+        f: 'image',
+      })
+
+      const imageUrl = `${IBIPORA_ORTHO_EXPORT}?${params.toString()}`
+      const imageBounds = L.latLngBounds(bounds.getSouthWest(), bounds.getNorthEast())
+
+      if (overlay) {
+        overlay.setUrl(imageUrl)
+        overlay.setBounds(imageBounds)
+      } else {
+        overlay = L.imageOverlay(imageUrl, imageBounds, {
+          opacity: 1,
+          interactive: false,
+          attribution: 'Ortofoto Ibiporã ago/2021 · Base Cartográfica Municipal do Paraná · 15 cm',
+        }).addTo(map)
+      }
+    }
+
+    refresh()
+    map.on('moveend zoomend resize', refresh)
+
+    return () => {
+      map.off('moveend zoomend resize', refresh)
+      if (overlay) map.removeLayer(overlay)
+    }
+  }, [map])
+
+  return null
+}
 
 export default function MapView({ data, onLocate, year, onYearChange }: Props) {
   const [urbanData, setUrbanData] = useState<MapData | null>(null)
@@ -91,7 +152,9 @@ export default function MapView({ data, onLocate, year, onYearChange }: Props) {
         setForecastAvailable(year > 2025 && Boolean(result.urban?.features.length))
         lastCounts.current = result.counts
         setUpdatedNotice(true)
-        if (year >= 1985 && year <= 2025) {
+        if (year === 2021) {
+          setSatelliteStatus('Ortofoto municipal de 2021 · resolução nominal de 15 cm/pixel')
+        } else if (year >= 1985 && year <= 2025) {
           fetch(`${API_BASE}/timeline/${year}/satellite`, { signal: controller.signal, cache: 'no-store' })
             .then(async (response) => {
               if (!response.ok) {
@@ -144,7 +207,8 @@ export default function MapView({ data, onLocate, year, onYearChange }: Props) {
   return (
     <div className="map-shell">
       <MapContainer center={[-23.269, -51.048]} zoom={13} minZoom={3} maxZoom={20} zoomControl={false} scrollWheelZoom className="leaflet-map">
-        {satelliteTileUrl && (
+        {year === 2021 && <IbiporaOrthoLayer />}
+        {satelliteTileUrl && year !== 2021 && (
           <TileLayer
             key={`satellite-${year}`}
             url={satelliteTileUrl}
@@ -219,7 +283,7 @@ export default function MapView({ data, onLocate, year, onYearChange }: Props) {
         loadError={loadError}
       />
       <div className="map-reference-toggle" role="status">
-        {satelliteTileUrl ? 'Imagem histórica ativa' : 'Imagem histórica indisponível'}
+        {year === 2021 ? 'Ortofoto oficial de alta resolução ativa' : satelliteTileUrl ? 'Imagem histórica ativa' : 'Imagem histórica indisponível'}
       </div>
       <div className="map-attribution-note">
         {boundaryError ? `Limite IBGE: ${boundaryError}` : 'Referência espacial única: limite municipal oficial do IBGE · EPSG:4326'} · {satelliteStatus}
