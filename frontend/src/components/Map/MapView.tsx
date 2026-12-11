@@ -34,9 +34,35 @@ export default function MapView({ data, onLocate, year, onYearChange }: Props) {
   const [previousCounts, setPreviousCounts] = useState<{ urban: number; water: number } | null>(null)
   const lastCounts = useRef<{ urban: number; water: number } | null>(null)
   const [forecastAvailable, setForecastAvailable] = useState(false)
-  const [showReferenceMap, setShowReferenceMap] = useState(true)
+  const [boundaryData, setBoundaryData] = useState<MapData | null>(null)
+  const [boundaryError, setBoundaryError] = useState('')
   const [satelliteTileUrl, setSatelliteTileUrl] = useState<string | null>(null)
   const [satelliteStatus, setSatelliteStatus] = useState('Buscando imagem histórica Landsat…')
+
+  useEffect(() => {
+    const controller = new AbortController()
+    fetch(`${API_BASE}/boundary`, { signal: controller.signal, cache: 'no-store' })
+      .then(async (response) => {
+        if (!response.ok) {
+          const body = await response.json().catch(() => null)
+          throw new Error(body?.detail || `Limite IBGE indisponível (HTTP ${response.status})`)
+        }
+        return response.json() as Promise<MapData>
+      })
+      .then((boundary) => {
+        if (!controller.signal.aborted) {
+          setBoundaryData(boundary)
+          setBoundaryError('')
+        }
+      })
+      .catch((error: unknown) => {
+        if (error instanceof Error && error.name !== 'AbortError') {
+          setBoundaryError(error.message)
+          console.error('Falha ao carregar limite oficial do IBGE:', error)
+        }
+      })
+    return () => controller.abort()
+  }, [])
 
   useEffect(() => {
     const controller = new AbortController()
@@ -118,14 +144,6 @@ export default function MapView({ data, onLocate, year, onYearChange }: Props) {
   return (
     <div className="map-shell">
       <MapContainer center={[-23.269, -51.048]} zoom={13} minZoom={3} maxZoom={20} zoomControl={false} scrollWheelZoom className="leaflet-map">
-        {!satelliteTileUrl && showReferenceMap && (
-          <TileLayer
-            attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
-            url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
-            subdomains="abc"
-            maxZoom={20}
-          />
-        )}
         {satelliteTileUrl && (
           <TileLayer
             key={`landsat-${year}`}
@@ -133,6 +151,13 @@ export default function MapView({ data, onLocate, year, onYearChange }: Props) {
             attribution='Imagery: <a href="https://www.usgs.gov/landsat-missions/landsat-collection-2">USGS/NASA Landsat Collection 2</a>'
             maxZoom={18}
             opacity={1}
+          />
+        )}
+        {boundaryData && (
+          <GeoJSON
+            key="ibge-municipal-boundary"
+            data={boundaryData}
+            style={() => ({ color: '#f4a340', weight: 2.2, opacity: 0.95, fillOpacity: 0, dashArray: '6 4' })}
           />
         )}
         {data && data.features.length > 0 && (
@@ -196,17 +221,13 @@ export default function MapView({ data, onLocate, year, onYearChange }: Props) {
       <button
         type="button"
         className="map-reference-toggle"
-        onClick={() => setShowReferenceMap((visible) => !visible)}
-        aria-pressed={showReferenceMap}
+        onClick={() => window.location.reload()}
+        aria-label="Recarregar referências cartográficas"
       >
-        {satelliteTileUrl ? 'Imagem histórica Landsat ativa' : showReferenceMap ? 'Ocultar mapa de referência' : 'Mostrar mapa de referência'}
+        {satelliteTileUrl ? 'Imagem histórica Landsat ativa' : 'Imagem histórica indisponível'}
       </button>
       <div className="map-attribution-note">
-        {satelliteTileUrl
-          ? satelliteStatus
-          : showReferenceMap
-            ? `Mapa-base atual para orientação — ${satelliteStatus}`
-            : satelliteStatus}
+        {boundaryError ? `Limite IBGE: ${boundaryError}` : 'Referência espacial única: limite municipal oficial do IBGE · EPSG:4326'} · {satelliteStatus}
       </div>
     </div>
   )
