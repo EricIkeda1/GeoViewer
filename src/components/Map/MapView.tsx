@@ -1,5 +1,5 @@
 import { useMemo } from 'react'
-import { GeoJSON, MapContainer, TileLayer, ZoomControl } from 'react-leaflet'
+import { GeoJSON, MapContainer, TileLayer } from 'react-leaflet'
 import type { Layer } from 'leaflet'
 import type { MapData } from '../../types/geojson'
 import MapControls from './MapControls'
@@ -42,7 +42,6 @@ export default function MapView({ data, onLocate }: Props) {
           />
         )}
         <MapControls onLocate={onLocate} />
-        <ZoomControl position="bottomright" />
       </MapContainer>
       <div className="map-attribution-note">Mapa-base © OpenStreetMap</div>
     </div>
