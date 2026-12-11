@@ -154,20 +154,25 @@ button:focus-visible, a:focus-visible, input:focus-visible { outline: 2px solid 
 }
 
 
-/* Controle flutuante e arrastável de aproximação */
-.parcel-explorer { position: absolute; z-index: 1100; width: 254px; border: 1px solid #46566a; border-radius: 10px; background: #202a37f5; color: #dce5ef; box-shadow: 0 8px 24px #080d1470; overflow: hidden; }
-.parcel-explorer-heading { min-height: 44px; display: flex; align-items: center; gap: 7px; padding: 5px 8px; }
-.parcel-drag-handle, .parcel-explorer-toggle, .parcel-close, .parcel-zoom-row button { border: 0; color: #c5d2e1; background: transparent; display: grid; place-items: center; }
-.parcel-drag-handle { width: 28px; height: 30px; cursor: grab; touch-action: none; color: #93a5ba; }
-.parcel-drag-handle:active { cursor: grabbing; }
-.parcel-explorer-toggle { display: flex; flex: 1; justify-content: flex-start; gap: 8px; min-height: 32px; font-size: 11px; font-weight: 700; }
-.parcel-explorer-toggle:hover, .parcel-close:hover, .parcel-zoom-row button:hover { color: #fff; background: #34465b; border-radius: 6px; }
-.parcel-close { width: 28px; height: 28px; border-radius: 6px; }
-.parcel-explorer-body { padding: 5px 13px 13px; border-top: 1px solid #354253; }
-.parcel-zoom-label { display: flex; align-items: center; justify-content: space-between; margin: 8px 0; font-size: 10px; color: #aab8c9; }
-.parcel-zoom-label strong { color: #dce8f5; font-variant-numeric: tabular-nums; }
-.parcel-zoom-row { display: flex; align-items: center; gap: 8px; }
-.parcel-zoom-row button { width: 25px; height: 25px; border: 1px solid #3b4b5f; border-radius: 6px; flex-shrink: 0; }
-.parcel-zoom-row input { min-width: 0; width: 100%; accent-color: #86a8d2; cursor: pointer; }
-.parcel-explorer-body p { margin: 9px 0 0; color: #94a4b8; font-size: 9px; line-height: 1.5; }
-@media (max-width: 760px) { .parcel-explorer { width: 238px; } }
+
+/* Linha do tempo da evolução urbana */
+.timeline-control { position: absolute; z-index: 1100; left: 18px; bottom: 42px; width: min(430px, calc(100% - 36px)); padding: 15px 17px 13px; border: 1px solid #46566a; border-radius: 12px; background: #202a37f5; color: #dce5ef; box-shadow: 0 8px 26px #080d1470; backdrop-filter: blur(12px); }
+.timeline-heading, .timeline-title, .timeline-year-row, .timeline-years { display: flex; align-items: center; justify-content: space-between; }
+.timeline-title { justify-content: flex-start; gap: 10px; }
+.timeline-icon { width: 33px; height: 33px; display: grid; place-items: center; color: #a9c5e6; background: #304157; border-radius: 8px; }
+.timeline-title strong { display: block; color: #e3ebf5; font: 700 12px Manrope, sans-serif; }
+.timeline-title small { display: block; margin-top: 3px; color: #92a2b6; font-size: 9px; }
+.timeline-period { display: flex; align-items: center; gap: 6px; font-size: 9px; font-weight: 700; }
+.timeline-period span { width: 7px; height: 7px; border-radius: 50%; background: #70b391; }
+.timeline-period.forecast span { background: #d6a35f; }
+.timeline-period.historical { color: #91c3a7; }
+.timeline-period.forecast { color: #e2b778; }
+.timeline-year-row { margin: 15px 0 5px; }
+.timeline-year-row span { color: #91a1b5; font-size: 8px; font-weight: 700; letter-spacing: 1px; }
+.timeline-year-row strong { color: #e7eef7; font: 800 24px Manrope, sans-serif; font-variant-numeric: tabular-nums; }
+.timeline-range { display: block; width: 100%; margin: 4px 0 0; accent-color: #86a8d2; cursor: grab; }
+.timeline-years { color: #8999ad; font-size: 8px; font-variant-numeric: tabular-nums; }
+.timeline-status { display: flex; align-items: flex-start; gap: 7px; margin-top: 12px; padding-top: 10px; border-top: 1px solid #354253; color: #9eb0c4; }
+.timeline-status svg { flex-shrink: 0; margin-top: 1px; }
+.timeline-status p { margin: 0; font-size: 9px; line-height: 1.5; }
+@media (max-width: 760px) { .timeline-control { left: 10px; bottom: 42px; width: calc(100% - 20px); padding: 12px 13px 11px; } }
