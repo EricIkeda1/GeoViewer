@@ -152,3 +152,22 @@ button:focus-visible, a:focus-visible, input:focus-visible { outline: 2px solid 
   .panel-content { padding-top: 13px; }
   .sidebar-footer { margin-top: 9px; padding-top: 9px; }
 }
+
+
+/* Controle flutuante e arrastável de aproximação */
+.parcel-explorer { position: absolute; z-index: 1100; width: 254px; border: 1px solid #46566a; border-radius: 10px; background: #202a37f5; color: #dce5ef; box-shadow: 0 8px 24px #080d1470; overflow: hidden; }
+.parcel-explorer-heading { min-height: 44px; display: flex; align-items: center; gap: 7px; padding: 5px 8px; }
+.parcel-drag-handle, .parcel-explorer-toggle, .parcel-close, .parcel-zoom-row button { border: 0; color: #c5d2e1; background: transparent; display: grid; place-items: center; }
+.parcel-drag-handle { width: 28px; height: 30px; cursor: grab; touch-action: none; color: #93a5ba; }
+.parcel-drag-handle:active { cursor: grabbing; }
+.parcel-explorer-toggle { display: flex; flex: 1; justify-content: flex-start; gap: 8px; min-height: 32px; font-size: 11px; font-weight: 700; }
+.parcel-explorer-toggle:hover, .parcel-close:hover, .parcel-zoom-row button:hover { color: #fff; background: #34465b; border-radius: 6px; }
+.parcel-close { width: 28px; height: 28px; border-radius: 6px; }
+.parcel-explorer-body { padding: 5px 13px 13px; border-top: 1px solid #354253; }
+.parcel-zoom-label { display: flex; align-items: center; justify-content: space-between; margin: 8px 0; font-size: 10px; color: #aab8c9; }
+.parcel-zoom-label strong { color: #dce8f5; font-variant-numeric: tabular-nums; }
+.parcel-zoom-row { display: flex; align-items: center; gap: 8px; }
+.parcel-zoom-row button { width: 25px; height: 25px; border: 1px solid #3b4b5f; border-radius: 6px; flex-shrink: 0; }
+.parcel-zoom-row input { min-width: 0; width: 100%; accent-color: #86a8d2; cursor: pointer; }
+.parcel-explorer-body p { margin: 9px 0 0; color: #94a4b8; font-size: 9px; line-height: 1.5; }
+@media (max-width: 760px) { .parcel-explorer { width: 238px; } }
