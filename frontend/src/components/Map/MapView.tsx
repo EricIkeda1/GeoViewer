@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
-import { divIcon, geoJSON, type Layer, type LatLngExpression } from 'leaflet'
+import { divIcon, type Layer, type LatLngExpression } from 'leaflet'
 import { GeoJSON, MapContainer, Marker, TileLayer } from 'react-leaflet'
-import type { Feature, Geometry, Polygon, MultiPolygon, Position } from 'geojson'
+import type { Geometry, Polygon, MultiPolygon, Position } from 'geojson'
 import type { MapData } from '../../types/geojson'
 import MapControls from './MapControls'
 import TimelineControl from './TimelineControl'
@@ -17,6 +17,13 @@ type HousePoint = { id: string; position: LatLngExpression }
 
 const HOUSE_ICON = divIcon({
   className: 'urban-house-marker',
+  html: '<span class="urban-house-glyph" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 10.8 12 3l9 7.8v9.7a.5.5 0 0 1-.5.5h-17a.5.5 0 0 1-.5-.5z" fill="#f6c76d" stroke="#744c24" stroke-width="1.3" stroke-linejoin="round"/><path d="M9 21v-6.5h6V21" fill="#fff1ce" stroke="#744c24" stroke-width="1.1"/><path d="M2 11 12 2l10 9" fill="none" stroke="#744c24" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>',
+  iconSize: [22, 22],
+  iconAnchor: [11, 18],
+})
+
+const HOUSE_EXIT_ICON = divIcon({
+  className: 'urban-house-marker urban-house-exit',
   html: '<span class="urban-house-glyph" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 10.8 12 3l9 7.8v9.7a.5.5 0 0 1-.5.5h-17a.5.5 0 0 1-.5-.5z" fill="#f6c76d" stroke="#744c24" stroke-width="1.3" stroke-linejoin="round"/><path d="M9 21v-6.5h6V21" fill="#fff1ce" stroke="#744c24" stroke-width="1.1"/><path d="M2 11 12 2l10 9" fill="none" stroke="#744c24" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>',
   iconSize: [22, 22],
   iconAnchor: [11, 18],
@@ -46,6 +53,7 @@ function createHousePoints(data: MapData | null): HousePoint[] {
 
   data.features.forEach((feature, featureIndex) => {
     if (points.length >= maxPoints) return
+    if (!feature.geometry) return
     const geometry = feature.geometry as Geometry
     const polygons: Position[][][] = geometry.type === 'Polygon'
       ? [(geometry as Polygon).coordinates]
@@ -83,13 +91,24 @@ export default function MapView({ data, onLocate, year, onYearChange }: Props) {
   const [temporalData, setTemporalData] = useState<MapData | null>(null)
   const [loadingYear, setLoadingYear] = useState(false)
   const [forecastAvailable, setForecastAvailable] = useState(false)
+  const [visibleHousePoints, setVisibleHousePoints] = useState<HousePoint[]>([])
+  const [housesExiting, setHousesExiting] = useState(false)
   const geoJsonKey = useMemo(() => JSON.stringify(data), [data])
   const temporalKey = useMemo(() => JSON.stringify(temporalData), [temporalData])
   const housePoints = useMemo(() => createHousePoints(temporalData), [temporalData])
 
   useEffect(() => {
+    if (visibleHousePoints.length === 0 && housePoints.length === 0) return
+    setHousesExiting(true)
+    const transition = window.setTimeout(() => {
+      setVisibleHousePoints(housePoints)
+      setHousesExiting(false)
+    }, 220)
+    return () => window.clearTimeout(transition)
+  }, [housePoints])
+
+  useEffect(() => {
     const controller = new AbortController()
-    setTemporalData(null)
     setForecastAvailable(false)
     setLoadingYear(true)
     const isForecast = year > 2025
@@ -103,6 +122,8 @@ export default function MapView({ data, onLocate, year, onYearChange }: Props) {
         if (json?.type === 'FeatureCollection' && Array.isArray(json.features)) {
           setTemporalData(json)
           setForecastAvailable(isForecast && json.features.length > 0)
+        } else {
+          setTemporalData(null)
         }
       })
       .catch((error: unknown) => {
@@ -137,8 +158,8 @@ export default function MapView({ data, onLocate, year, onYearChange }: Props) {
             fillOpacity: 0.24,
           })} />
         )}
-        {housePoints.map((house) => (
-          <Marker key={`${year}-${house.id}`} position={house.position} icon={HOUSE_ICON} />
+        {visibleHousePoints.map((house) => (
+          <Marker key={`${year}-${house.id}`} position={house.position} icon={housesExiting ? HOUSE_EXIT_ICON : HOUSE_ICON} />
         ))}
         <MapControls onLocate={onLocate} />
       </MapContainer>
