@@ -195,4 +195,5 @@ button:focus-visible, a:focus-visible, input:focus-visible { outline: 2px solid 
 .timeline-layer-summary span { display: flex; align-items: center; gap: 5px; }
 .timeline-layer-summary .available { color: #8bc6a6; }
 .timeline-layer-summary .available.water { color: #77c9eb; }
+.timeline-layer-summary .available.roads { color: #f0b36d; }
 .timeline-layer-summary span:first-letter { color: #7890a9; }
