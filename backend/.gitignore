@@ -4,3 +4,7 @@ __pycache__/
 .pytest_cache/
 artifacts/*.joblib
 artifacts/model_metadata.json
+
+# Variáveis locais e credenciais
+.env
+!.env.example
