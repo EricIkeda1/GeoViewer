@@ -7,6 +7,7 @@ const INITIAL_CENTER: [number, number] = [-23.269, -51.048]
 
 function App() {
   const [data, setData] = useState<MapData | null>(null)
+  const [selectedYear, setSelectedYear] = useState(2025)
   const [fileName, setFileName] = useState('')
   const [sidebarOpen, setSidebarOpen] = useState(true)
   const [search, setSearch] = useState('')
@@ -24,6 +25,17 @@ function App() {
         }
       })
       .catch(() => undefined)
+  }, [])
+
+  useEffect(() => {
+    const handleYearChange = (event: Event) => {
+      const customEvent = event as CustomEvent<number>
+      if (Number.isInteger(customEvent.detail) && customEvent.detail >= 1985 && customEvent.detail <= 2030) {
+        setSelectedYear(customEvent.detail)
+      }
+    }
+    window.addEventListener('geoviewer:year-change', handleYearChange)
+    return () => window.removeEventListener('geoviewer:year-change', handleYearChange)
   }, [])
 
   const featureCount = data?.features.length ?? 0
@@ -127,7 +139,7 @@ function App() {
             <div className="breadcrumb"><span>Mapa</span><ChevronDown size={14} /><strong>Visão geral</strong></div>
             <div className="map-toolbar-right"><span className="map-live"><i /> MAPA ATIVO</span><button className="toolbar-button" onClick={() => setMessage('Ajustes de visualização estarão disponíveis em breve.')}><SlidersHorizontal size={15} /> <span>Visualização</span></button></div>
           </div>
-          <MapView data={data} onLocate={locate} />
+          <MapView data={data} onLocate={locate} year={selectedYear} />
           <div className="map-legend"><span className="legend-swatch" /> <span>Dados cartográficos</span><span className="legend-divider" /><span>Base OpenStreetMap</span></div>
           <div className="map-info"><span>FEIÇÕES</span><strong>{filteredFeatures.toLocaleString('pt-BR')}</strong><span className="map-info-divider" /><span>CAMADAS</span><strong>{data ? 1 : 0}</strong></div>
           {message && <div className="toast" role="status"><Info size={16} />{message}<button onClick={() => setMessage('')} aria-label="Fechar aviso"><X size={15} /></button></div>}
