@@ -8,6 +8,7 @@ O CSV deve conter uma linha por célula geográfica e, no mínimo:
 
 - `cell_id`: identificador único da célula.
 - `spatial_group`: identificador de um bloco/região para validação espacial.
+- `observation_year`: ano inicial da janela histórica de cinco anos (por exemplo, 2015 representa 2015→2020).
 - `urbanized_within_5y`: alvo binário (1 = transição observada para urbano dentro de cinco anos; 0 = não houve transição).
 - Variáveis explicativas medidas no início da janela: distância às vias, distância ao tecido urbano, declividade, uso/cobertura do solo, densidade urbana vizinha etc.
 
@@ -25,11 +26,11 @@ pip install -r requirements.txt
 python ml/train.py --data ../data/processed/urban_growth_training.csv
 ```
 
-A validação espacial agrupa células por região, reduzindo o vazamento causado pela proximidade geográfica. Se a coluna `spatial_group` não existir, o script falha. Para uma divisão aleatória (apenas em experimentos exploratórios), informe `--group-column ""`.
+Quando `observation_year` estiver presente, o teste usa o período mais recente e o treinamento usa períodos anteriores. Com `spatial_group`, o teste também separa regiões inteiras que não aparecem no treinamento, formando um holdout temporal e espacial. Isso é mais rigoroso que uma divisão aleatória. Se não houver coluna temporal, o script usa validação espacial. Para desativar uma dimensão explicitamente, use `--time-column ""` ou `--group-column ""`.
 
 ## Métricas
 
-O treinamento registra ROC-AUC, Average Precision, precisão, recall, F1 e acurácia. Para classes desbalanceadas, dê atenção especial a Average Precision, recall e precisão. Compare modelos no mesmo conjunto de teste e não escolha apenas pela acurácia.
+O treinamento registra os períodos usados em treino e teste, a estratégia de validação, ROC-AUC, Average Precision, precisão, recall, F1 e acurácia. O período de teste deve ser confrontado com os mapas anuais oficiais do MapBiomas que deram origem ao alvo. Para classes desbalanceadas, dê atenção especial a Average Precision, recall e precisão. Compare modelos no mesmo conjunto de teste e não escolha apenas pela acurácia.
 
 ## Limitações
 
