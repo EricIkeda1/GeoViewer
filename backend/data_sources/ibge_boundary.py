@@ -66,7 +66,7 @@ def load_ibge_municipality(force_download: bool = False) -> gpd.GeoDataFrame:
         )
         if code_column is None:
             continue
-        codes = candidate[code_column].astype(str).str.replace(r"\\.0$", "", regex=True).str.zfill(7)
+        codes = candidate[code_column].astype(str).str.replace(r"\.0$", "", regex=True).str.zfill(7)
         selected = candidate.loc[codes == IBGE_CODE].copy()
         if not selected.empty:
             municipalities = selected
