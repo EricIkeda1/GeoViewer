@@ -159,13 +159,13 @@ def _satellite_tile_url(year: int) -> tuple[str, int, str, int]:
     region = ee.Geometry(municipality.geometry.iloc[0].__geo_interface__)
 
     if year >= 2017:
-        def prepare_sentinel(image):
+        def prepare_sentinel_sr(image):
             scl = image.select("SCL")
-            # Remove sombras, nuvens, cirrus, neve e pixels sem dados.
             clear = (
                 scl.neq(0)
                 .And(scl.neq(1))
                 .And(scl.neq(3))
+                .And(scl.neq(7))
                 .And(scl.neq(8))
                 .And(scl.neq(9))
                 .And(scl.neq(10))
@@ -183,18 +183,48 @@ def _satellite_tile_url(year: int) -> tuple[str, int, str, int]:
             .filterDate(f"{year}-01-01", f"{year + 1}-01-01")
             .filterBounds(region)
             .filter(ee.Filter.lte("CLOUDY_PIXEL_PERCENTAGE", 80))
-            .map(prepare_sentinel)
+            .map(prepare_sentinel_sr)
         )
         source = "Copernicus Sentinel-2 SR Harmonized"
         resolution = 10
-        vis = {"bands": ["red", "green", "blue"], "min": 0.02, "max": 0.30, "gamma": 1.15}
+        vis = {"bands": ["red", "green", "blue"], "min": 0.02, "max": 0.30, "gamma": 1.12}
+    elif year >= 2015:
+        # O produto de reflectância de superfície Sentinel-2 SR começa em 2017.
+        # Para 2015–2016 usamos o produto TOA, que já possui cobertura histórica.
+        def prepare_sentinel_toa(image):
+            qa = image.select("QA60")
+            cloud_bit = 1 << 10
+            cirrus_bit = 1 << 11
+            clear = (
+                qa.bitwiseAnd(cloud_bit).eq(0)
+                .And(qa.bitwiseAnd(cirrus_bit).eq(0))
+            )
+            return (
+                image.updateMask(clear)
+                .select(["B4", "B3", "B2"], ["red", "green", "blue"])
+                .multiply(0.0001)
+                .copyProperties(image, ["system:time_start"])
+            )
+
+        collection = (
+            ee.ImageCollection("COPERNICUS/S2_HARMONIZED")
+            .filterDate(f"{year}-01-01", f"{year + 1}-01-01")
+            .filterBounds(region)
+            .filter(ee.Filter.lte("CLOUDY_PIXEL_PERCENTAGE", 80))
+            .map(prepare_sentinel_toa)
+        )
+        source = "Copernicus Sentinel-2 TOA Harmonized"
+        resolution = 10
+        vis = {"bands": ["red", "green", "blue"], "min": 0.02, "max": 0.30, "gamma": 1.12}
     else:
         def mask_clouds(image):
             qa = image.select("QA_PIXEL")
             mask = (
                 qa.bitwiseAnd(1 << 1).eq(0)
+                .And(qa.bitwiseAnd(1 << 2).eq(0))
                 .And(qa.bitwiseAnd(1 << 3).eq(0))
                 .And(qa.bitwiseAnd(1 << 4).eq(0))
+                .And(qa.bitwiseAnd(1 << 5).eq(0))
             )
             return image.updateMask(mask)
 
@@ -223,10 +253,17 @@ def _satellite_tile_url(year: int) -> tuple[str, int, str, int]:
             ee.ImageCollection("LANDSAT/LE07/C02/T1_L2")
             .filterDate(start_date, end_date).filterBounds(region).map(prepare_landsat_57),
         ]
+        if year >= 2013:
+            collections.append(
+                ee.ImageCollection("LANDSAT/LC08/C02/T1_L2")
+                .filterDate(start_date, end_date).filterBounds(region).map(prepare_landsat_89)
+            )
         collection = collections[0].merge(collections[1])
+        if len(collections) > 2:
+            collection = collection.merge(collections[2])
         source = "USGS/NASA Landsat Collection 2 Level-2"
         resolution = 30
-        vis = {"bands": ["red", "green", "blue"], "min": 0.02, "max": 0.30, "gamma": 1.25}
+        vis = {"bands": ["red", "green", "blue"], "min": 0.02, "max": 0.30, "gamma": 1.15}
 
     image_count = int(collection.size().getInfo())
     if image_count == 0:
