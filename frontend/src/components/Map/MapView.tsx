@@ -234,12 +234,15 @@ export default function MapView({ data, onLocate, year, onYearChange }: Props) {
   return (
     <div className="map-shell">
       <MapContainer center={[-23.269, -51.048]} zoom={13} minZoom={3} maxZoom={20} zoomControl={false} scrollWheelZoom className="leaflet-map">
+        <DynamicZoomLimit maxZoom={year === 2021 ? 20 : superResolutionAvailable ? 16 : year >= 2015 ? 14 : 12} />
         {year === 2021 && <IbiporaOrthoLayer />}
-        {satelliteTileUrl && year !== 2021 && (
+        {superResolutionAvailable && year !== 2021 && <TileLayer key={'super-resolution-' + year} url={API_BASE + '/timeline/' + year + '/super-resolution/{z}/{x}/{y}.png'} attribution='Reconstrução por IA: ESA OpenSR SEN2-SR · Sentinel-2' maxNativeZoom={16} maxZoom={20} opacity={1} />}
+        {satelliteTileUrl && year !== 2021 && !superResolutionAvailable && (
           <TileLayer
             key={`satellite-${year}`}
             url={satelliteTileUrl}
             attribution='Imagery: <a href="https://www.usgs.gov/landsat-missions/landsat-collection-2">USGS/NASA Landsat Collection 2</a>'
+            maxNativeZoom={year >= 2015 ? 14 : 12}
             maxZoom={20}
             opacity={1}
           />
@@ -310,7 +313,7 @@ export default function MapView({ data, onLocate, year, onYearChange }: Props) {
         loadError={loadError}
       />
       <div className="map-reference-toggle" role="status">
-        {year === 2021 ? 'Ortofoto oficial de alta resolução ativa' : satelliteTileUrl ? 'Imagem histórica ativa' : 'Imagem histórica indisponível'}
+        {year === 2021 ? 'Ortofoto oficial de alta resolução ativa' : superResolutionAvailable ? 'Imagem Sentinel-2 aprimorada por IA · grade de 2,5 m' : satelliteTileUrl ? 'Imagem histórica ativa · zoom limitado à resolução da fonte' : 'Imagem histórica indisponível'}
       </div>
       <div className="map-attribution-note">
         {boundaryError ? `Limite IBGE: ${boundaryError}` : 'Referência espacial única: limite municipal oficial do IBGE · EPSG:4326'} · {satelliteStatus}
