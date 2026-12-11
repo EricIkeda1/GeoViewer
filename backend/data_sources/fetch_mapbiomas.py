@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -132,7 +133,7 @@ def main() -> None:
     parser.add_argument("--drive-folder", default="GeoViewer_MapBiomas")
     args = parser.parse_args()
 
-    ee_project = args.ee_project or __import__("os").getenv("EE_PROJECT_ID")
+    ee_project = args.ee_project or os.getenv("EE_PROJECT_ID")
     if not ee_project:
         parser.error(
             "Informe --ee-project ou configure EE_PROJECT_ID no arquivo backend/.env. "
