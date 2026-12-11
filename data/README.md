@@ -19,3 +19,9 @@ Os dados brutos e derivados não devem ser versionados neste repositório sem ve
 7. Separar grupos espaciais para validação e documentar fontes, datas e transformações.
 
 Não use os dados cartográficos atuais como se fossem uma série histórica: uma única fotografia do território não permite aprender a evolução urbana.
+
+## Coleta automatizada de referência oficial
+
+O script `backend/data_sources/fetch_mapbiomas.py` consulta a série anual de áreas urbanizadas do MapBiomas Collection 11 (classe 24, 30 m), recortada pelo limite municipal de Ibiporã obtido da malha do IBGE. Consulte [backend/data_sources/README.md](../backend/data_sources/README.md) para autenticação, comandos e fontes.
+
+A tabela anual agregada é útil para comparar a evolução da área urbana observada. Para treinar e validar espacialmente os modelos, também são necessários os rasters anuais exportados pelo Earth Engine. O comparativo final deverá confrontar a previsão de cada modelo com um período oficial que ficou fora do treinamento.
