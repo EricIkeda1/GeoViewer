@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 from pathlib import Path
+import sys
 
 import geopandas as gpd
 import pandas as pd
@@ -27,7 +28,14 @@ def read_layer(path: Path, target_crs: str = METRIC_CRS) -> gpd.GeoDataFrame:
 
 
 def build_grid(grid_size_m: int = GRID_SIZE_M) -> gpd.GeoDataFrame:
-    boundary = read_layer(BOUNDARY_PATH)
+    if BOUNDARY_PATH.is_file():
+        boundary = read_layer(BOUNDARY_PATH)
+    else:
+        backend_path = PROJECT_ROOT / "backend"
+        if str(backend_path) not in sys.path:
+            sys.path.insert(0, str(backend_path))
+        from data_sources.ibge_boundary import load_ibge_municipality
+        boundary = load_ibge_municipality().to_crs(METRIC_CRS)
     municipality = boundary.geometry.union_all()
     minx, miny, maxx, maxy = municipality.bounds
     records = []
