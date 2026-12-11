@@ -137,6 +137,23 @@ export default function MapView({ data, onLocate, year, onYearChange }: Props) {
 
   useEffect(() => {
     const controller = new AbortController()
+    setSuperResolutionAvailable(false)
+    if (year < 2017 || year > 2025 || year === 2021) return () => controller.abort()
+    fetch(API_BASE + '/timeline/' + year + '/super-resolution/status', { signal: controller.signal, cache: 'no-store' })
+      .then((response) => {
+        if (!response.ok) throw new Error('Status da super-resolução indisponível')
+        return response.json()
+      })
+      .then((status: { available: boolean }) => {
+        if (!controller.signal.aborted) setSuperResolutionAvailable(status.available)
+      })
+      .catch((error: unknown) => {
+        if (error instanceof Error && error.name !== 'AbortError') console.warn('Super-resolução indisponível:', error.message)
+      })
+    return () => controller.abort()
+  }, [year])
+  useEffect(() => {
+    const controller = new AbortController()
     setUrbanData(null)
     setWaterData(null)
     setForecastAvailable(false)
