@@ -14,6 +14,8 @@ type Props = {
   roadFeatureCount: number
   loading: boolean
   forecastAvailable: boolean
+  forecastScenario: 'controlled' | 'trend' | 'accelerated'
+  onForecastScenarioChange: (scenario: 'controlled' | 'trend' | 'accelerated') => void
   loadError: string
 }
 
@@ -40,6 +42,8 @@ export default function TimelineControl({
   roadFeatureCount,
   loading,
   forecastAvailable,
+  forecastScenario,
+  onForecastScenarioChange,
   loadError,
 }: Props) {
   const periodLabel = useMemo(
@@ -72,6 +76,13 @@ export default function TimelineControl({
       />
       <div className="timeline-years"><span>1985</span><span>2000</span><span>2015</span><span>2025</span><span>2030</span></div>
 
+      {year > LAST_OBSERVED_YEAR && <label className="timeline-scenario-picker">CENÁRIO DE EXPANSÃO
+        <select value={forecastScenario} onChange={(event) => onForecastScenarioChange(event.target.value as 'controlled' | 'trend' | 'accelerated')}>
+          <option value="controlled">Crescimento controlado</option>
+          <option value="trend">Tendência histórica</option>
+          <option value="accelerated">Crescimento acelerado</option>
+        </select>
+      </label>}
       <div className="timeline-metrics">
         <span>{loading ? `Consultando backend para ${year}…` : loadError ? 'Falha ao consultar API' : `Ano aplicado ao mapa: ${year}`}</span>
         <span>{hasAnyLayer ? 'Dados do período disponíveis' : 'Dados deste ano não encontrados'}</span>
