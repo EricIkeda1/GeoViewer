@@ -83,3 +83,48 @@ public/
 ## Licença
 
 Defina a licença do projeto antes de distribuir ou reutilizar os dados cartográficos de terceiros.
+
+
+## Previsão de expansão urbana (em desenvolvimento)
+
+O GeoViewer está evoluindo para uma plataforma experimental de inteligência geográfica. O objetivo é estimar a probabilidade de células territoriais não urbanizadas se tornarem urbanizadas em um horizonte de cinco anos, comparando Random Forest e XGBoost.
+
+### Arquitetura planejada
+
+- **Frontend:** React, TypeScript, Leaflet.
+- **API:** Python e FastAPI.
+- **Machine Learning:** scikit-learn e XGBoost.
+- **Geoprocessamento:** GeoPandas, Rasterio e Shapely (etapas de preparação de dados).
+- **Banco geográfico:** PostgreSQL + PostGIS (integração futura).
+
+### Executar a API
+
+No Windows PowerShell:
+
+```powershell
+cd backend
+python -m venv .venv
+.venv\\Scripts\\Activate.ps1
+pip install -r requirements.txt
+uvicorn app.main:app --reload
+```
+
+A documentação interativa ficará disponível em `http://127.0.0.1:8000/docs`.
+
+### Treinar os modelos
+
+Consulte [backend/ml/README.md](backend/ml/README.md) para o contrato do dataset e o comando de treinamento. O repositório ainda não contém uma série histórica preparada; portanto, os modelos ainda não foram treinados e a API não retorna previsões reais.
+
+### Situação atual
+
+- [x] Estrutura inicial da API e contratos de requisição/resposta.
+- [x] Pipeline experimental para comparar Random Forest e XGBoost.
+- [x] Métricas de avaliação e validação por grupos espaciais.
+- [x] Documentação do contrato de dados e prevenção de vazamento temporal.
+- [ ] Inspecionar e converter a base cartográfica municipal.
+- [ ] Obter e preparar séries históricas de uso e cobertura do solo.
+- [ ] Construir grade territorial e variáveis explicativas.
+- [ ] Treinar, validar e calibrar os modelos com dados reais.
+- [ ] Integrar probabilidades ao mapa e implementar o simulador de cenários.
+
+**Importante:** probabilidades e cenários serão estimativas experimentais, não previsões oficiais ou garantias de ocupação. A divulgação da base cartográfica municipal depende da verificação das condições de uso e licença.
