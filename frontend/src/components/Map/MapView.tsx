@@ -90,6 +90,7 @@ function createHousePoints(data: MapData | null): HousePoint[] {
 export default function MapView({ data, onLocate, year, onYearChange }: Props) {
   const [temporalData, setTemporalData] = useState<MapData | null>(null)
   const [waterData, setWaterData] = useState<MapData | null>(null)
+  const [roadData, setRoadData] = useState<MapData | null>(null)
   const [loadingYear, setLoadingYear] = useState(false)
   const [forecastAvailable, setForecastAvailable] = useState(false)
   const [visibleHousePoints, setVisibleHousePoints] = useState<HousePoint[]>([])
@@ -97,6 +98,7 @@ export default function MapView({ data, onLocate, year, onYearChange }: Props) {
   const geoJsonKey = useMemo(() => JSON.stringify(data), [data])
   const temporalKey = useMemo(() => JSON.stringify(temporalData), [temporalData])
   const waterKey = useMemo(() => JSON.stringify(waterData), [waterData])
+  const roadKey = useMemo(() => JSON.stringify(roadData), [roadData])
   const housePoints = useMemo(() => createHousePoints(temporalData), [temporalData])
 
   useEffect(() => {
@@ -118,6 +120,7 @@ export default function MapView({ data, onLocate, year, onYearChange }: Props) {
       ? `/data/urban/forecast/urban_${year}.geojson`
       : `/data/urban/urban_${year}.geojson`
     const waterPath = `/data/water/water_${year}.geojson`
+    const roadPath = `/data/roads/roads_${year}.geojson`
 
     fetch(waterPath, { signal: controller.signal })
       .then((response) => response.ok ? response.json() as Promise<MapData> : null)
@@ -127,6 +130,16 @@ export default function MapView({ data, onLocate, year, onYearChange }: Props) {
       })
       .catch((error: unknown) => {
         if (error instanceof Error && error.name !== 'AbortError') console.error('Não foi possível carregar a hidrografia histórica:', error)
+      })
+
+    fetch(roadPath, { signal: controller.signal })
+      .then((response) => response.ok ? response.json() as Promise<MapData> : null)
+      .then((json) => {
+        if (json?.type === 'FeatureCollection' && Array.isArray(json.features)) setRoadData(json)
+        else setRoadData(null)
+      })
+      .catch((error: unknown) => {
+        if (error instanceof Error && error.name !== 'AbortError') console.error('Não foi possível carregar as ruas históricas:', error)
       })
 
     fetch(path, { signal: controller.signal })
@@ -163,6 +176,13 @@ export default function MapView({ data, onLocate, year, onYearChange }: Props) {
               layer.bindPopup(content || 'Elemento cartográfico')
             }} />
         )}
+        {roadData && roadData.features.length > 0 && (
+          <GeoJSON key={roadKey} data={roadData} style={() => ({
+            color: '#f0a34a',
+            weight: 2.2,
+            opacity: 0.92,
+          })} />
+        )}
         {waterData && waterData.features.length > 0 && (
           <GeoJSON key={waterKey} data={waterData} style={() => ({
             color: '#2389c9',
@@ -190,6 +210,8 @@ export default function MapView({ data, onLocate, year, onYearChange }: Props) {
         layerAvailable={Boolean(temporalData?.features.length)}
         waterAvailable={Boolean(waterData?.features.length)}
         waterFeatureCount={waterData?.features.length ?? 0}
+        roadsAvailable={Boolean(roadData?.features.length)}
+        roadFeatureCount={roadData?.features.length ?? 0}
         loading={loadingYear}
         forecastAvailable={forecastAvailable}
         houseCount={housePoints.length}
