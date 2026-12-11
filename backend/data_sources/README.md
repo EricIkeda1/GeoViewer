@@ -1,0 +1,55 @@
+# Coleta de dados oficiais
+
+## MapBiomas - urbanização anual
+
+O script `fetch_mapbiomas.py` consulta o produto oficial **MapBiomas Collection 11 - Cobertura 30 m** pelo Google Earth Engine e recorta a análise ao limite municipal de Ibiporã obtido da malha do IBGE por meio do pacote geobr.
+
+- Período disponível configurado: 1985 a 2025.
+- Classe urbana: código 24.
+- Unidade da estatística: hectares.
+- Limite territorial: município de Ibiporã, código IBGE 4110001.
+- Saídas: série anual de área urbanizada em CSV e metadados JSON.
+- Opcional: exportação dos rasters anuais GeoTIFF para o Google Drive.
+
+### Pré-requisitos
+
+1. Python 3.11 ou superior recomendado.
+2. Conta Google com acesso ao Google Earth Engine.
+3. Projeto Google Cloud habilitado para Earth Engine.
+4. Instalar dependências:
+
+```powershell
+cd backend
+python -m venv .venv
+.venv\Scripts\Activate.ps1
+pip install -r requirements.txt
+```
+
+### Consultar a série histórica
+
+```powershell
+python data_sources/fetch_mapbiomas.py --ee-project SEU_ID_DO_PROJETO
+```
+
+Para também iniciar a exportação dos mapas anuais ao Google Drive:
+
+```powershell
+python data_sources/fetch_mapbiomas.py --ee-project SEU_ID_DO_PROJETO --export-rasters
+```
+
+Na primeira execução, o Earth Engine solicitará autenticação. As exportações GeoTIFF são tarefas do Google Earth Engine e precisam ser acompanhadas no painel Tasks do Code Editor ou na interface de tarefas da conta.
+
+### Fontes oficiais
+
+- [MapBiomas - Urbanização Anual](https://brasil.mapbiomas.org/iniciativas-e-produtos/cobertura-e-uso-da-terra/areas-urbanizadas/urbanizacao-anual/)
+- [Plataforma MapBiomas](https://plataforma.brasil.mapbiomas.org/)
+- [IBGE - Malhas de Setores e divisões territoriais](https://www.ibge.gov.br/geociencias/organizacao-do-territorio.html)
+- [Prefeitura de Ibiporã - Formulários, mapas e legislação urbanística](https://www.ibipora.pr.gov.br/pagina/1537_Formularios-e-Requerimentos.html)
+
+## Como será feita a comparação
+
+A série CSV permite comparar a área urbanizada observada oficialmente ano a ano e medir a variação histórica. Os rasters são necessários para identificar quais células passaram de não urbanizadas para urbanizadas e montar amostras de treinamento.
+
+A comparação dos modelos deverá usar períodos históricos separados: treinar com períodos antigos e testar em um período posterior que não foi usado no treinamento. As previsões para esse período serão confrontadas com o mapa MapBiomas correspondente, usando precision, recall, F1, ROC-AUC, Average Precision e matriz de confusão.
+
+**Importante:** a área municipal agregada não substitui a validação espacial por pixel/célula. MapBiomas é uma referência temática independente para o projeto, mas também possui incerteza de classificação. O resultado deve registrar coleção, ano, resolução, classe e data de coleta.
