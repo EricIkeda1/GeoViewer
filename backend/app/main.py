@@ -314,7 +314,7 @@ def super_resolution_tile(year: int, z: int, x: int, y: int) -> Response:
 
         with Reader(str(raster_path)) as raster:
             tile = raster.tile(x, y, z, bands=(1, 2, 3))
-            tile.rescale(in_range=((200, 3000),), out_dtype="uint8")
+            tile = tile.rescale(in_range=((200, 3000),), out_dtype="uint8")
             content = tile.render(img_format="PNG")
         return Response(content=content, media_type="image/png")
     except ImportError as exc:
