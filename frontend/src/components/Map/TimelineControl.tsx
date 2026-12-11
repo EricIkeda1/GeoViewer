@@ -5,6 +5,8 @@ type Props = {
   year: number
   onYearChange: (year: number) => void
   layerAvailable: boolean
+  waterAvailable: boolean
+  waterFeatureCount: number
   loading: boolean
   forecastAvailable: boolean
   houseCount: number
@@ -14,7 +16,7 @@ const FIRST_YEAR = 1985
 const LAST_YEAR = 2030
 const LAST_OBSERVED_YEAR = 2025
 
-export default function TimelineControl({ year, onYearChange, layerAvailable, loading, forecastAvailable, houseCount }: Props) {
+export default function TimelineControl({ year, onYearChange, layerAvailable, waterAvailable, waterFeatureCount, loading, forecastAvailable, houseCount }: Props) {
   const periodLabel = useMemo(
     () => year <= LAST_OBSERVED_YEAR ? 'Período histórico' : 'Cenário futuro',
     [year],
@@ -37,7 +39,11 @@ export default function TimelineControl({ year, onYearChange, layerAvailable, lo
 
       <div className="timeline-metrics">
         <span><Home size={13} /> {houseCount.toLocaleString('pt-BR')} símbolos ilustrativos</span>
-        <span>{loading ? 'Carregando camada…' : layerAvailable ? 'Área urbana carregada' : 'Camada não disponível'}</span>
+        <span>{loading ? 'Carregando camadas…' : layerAvailable || waterAvailable ? 'Camadas históricas disponíveis' : 'Camadas não disponíveis'}</span>
+      </div>
+      <div className="timeline-layer-summary">
+        <span className={layerAvailable ? 'available' : ''}>● Ocupação urbana</span>
+        <span className={waterAvailable ? 'available water' : ''}>● Rios e lagos ({waterFeatureCount.toLocaleString('pt-BR')})</span>
       </div>
       <div className="timeline-status">
         <TrendingUp size={15} />
@@ -47,8 +53,8 @@ export default function TimelineControl({ year, onYearChange, layerAvailable, lo
               ? 'Cenário experimental de expansão. Não representa edificações reais.'
               : 'Sem projeção disponível: o modelo ainda precisa ser treinado e validado.'
             : layerAvailable
-              ? 'As casinhas representam pontos ilustrativos distribuídos dentro das áreas urbanizadas do MapBiomas; não são imóveis individuais.'
-              : 'Aguardando o GeoJSON anual processado do MapBiomas. Nenhuma construção fictícia será exibida.'}
+              ? 'O polígono verde representa a área urbanizada classificada pelo MapBiomas. As casinhas são símbolos ilustrativos, não imóveis individuais.'
+              : 'Aguardando os GeoJSONs anuais do MapBiomas. Nenhuma rua, lago ou construção será inventada.'}
         </p>
       </div>
     </section>
