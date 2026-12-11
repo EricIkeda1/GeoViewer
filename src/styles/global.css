@@ -123,7 +123,7 @@ button:focus-visible, a:focus-visible, input:focus-visible { outline: 2px solid 
   .topbar-center { display: none; }
   .topbar-actions { min-width: 0; gap: 7px; }
   .github-link { padding: 8px 9px; }
-  .sidebar { position: absolute; top: 58px; bottom: 0; left: 0; width: min(330px, 88vw); max-height: calc(100% - 58px); overflow-y: auto; box-shadow: 12px 0 30px #080d1490; }
+  .sidebar { position: absolute; top: 0; bottom: 0; left: 0; width: min(330px, 88vw); max-height: 100%; overflow-y: auto; box-shadow: 12px 0 30px #080d1490; }
   .collapse-button { display: none; }
   .mobile-menu { display: grid; }
   .map-toolbar { height: 47px; padding: 0 12px; }
