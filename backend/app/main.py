@@ -6,7 +6,7 @@ import os
 
 import joblib
 import pandas as pd
-from fastapi import FastAPI, HTTPException, Response
+from fastapi import FastAPI, HTTPException, Response, Query
 from fastapi.middleware.cors import CORSMiddleware
 from dotenv import load_dotenv
 
@@ -354,13 +354,13 @@ def timeline_satellite(year: int) -> dict:
 
 
 @app.get("/timeline/{year}")
-def timeline_year(year: int) -> dict:
+def timeline_year(year: int, scenario: str = Query(default="trend", pattern="^(controlled|trend|accelerated)$")) -> dict:
     if year < 1985 or year > 2030:
         raise HTTPException(status_code=422, detail="Ano fora do intervalo permitido (1985–2030).")
 
     is_forecast = year > 2025
     urban_path = (
-        HISTORICAL_DATA / "urban" / "forecast" / f"urban_{year}.geojson"
+        HISTORICAL_DATA / "urban" / "forecast" / (f"urban_{year}_{scenario}.geojson" if scenario != "trend" else f"urban_{year}.geojson")
         if is_forecast
         else HISTORICAL_DATA / "urban" / f"urban_{year}.geojson"
     )
@@ -391,6 +391,8 @@ def timeline_year(year: int) -> dict:
     return {
         "year": year,
         "source": "experimental_forecast" if is_forecast else "mapbiomas_collection_11",
+        "scenario": scenario if is_forecast else None,
+        "forecast_disclaimer": "Projeção experimental de ML; não representa ocupação real nem decisão oficial de planejamento." if is_forecast else None,
         "urban": urban,
         "water": water,
         "counts": counts,
