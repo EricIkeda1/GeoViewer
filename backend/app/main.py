@@ -145,9 +145,9 @@ def municipality_boundary() -> dict:
         ) from exc
 
 
-@lru_cache(maxsize=20)
-def _landsat_tile_url(year: int) -> tuple[str, int]:
-    """Cria um mosaico anual Landsat para visualização histórica de Ibiporã."""
+@lru_cache(maxsize=30)
+def _satellite_tile_url(year: int) -> tuple[str, int, str, int]:
+    """Cria mosaico anual com Sentinel-2 (10 m) ou Landsat (30 m), recortado a Ibiporã."""
     import ee
 
     project = os.getenv("EE_PROJECT_ID")
@@ -158,81 +158,83 @@ def _landsat_tile_url(year: int) -> tuple[str, int]:
     municipality = _municipality_geometry()
     region = ee.Geometry(municipality.geometry.iloc[0].__geo_interface__)
 
-    def mask_clouds(image):
-        qa = image.select("QA_PIXEL")
-        mask = (
-            qa.bitwiseAnd(1 << 1).eq(0)
-            .And(qa.bitwiseAnd(1 << 3).eq(0))
-            .And(qa.bitwiseAnd(1 << 4).eq(0))
-        )
-        return image.updateMask(mask)
-
-    def prepare_landsat_57(image):
-        image = mask_clouds(image)
-        rgb = (
-            image.select(["SR_B3", "SR_B2", "SR_B1"], ["red", "green", "blue"])
-            .multiply(0.0000275)
-            .add(-0.2)
-        )
-        return rgb.copyProperties(image, ["system:time_start"])
-
-    def prepare_landsat_89(image):
-        image = mask_clouds(image)
-        rgb = (
-            image.select(["SR_B4", "SR_B3", "SR_B2"], ["red", "green", "blue"])
-            .multiply(0.0000275)
-            .add(-0.2)
-        )
-        return rgb.copyProperties(image, ["system:time_start"])
-
-    start = f"{year}-01-01"
-    end = f"{year + 1}-01-01"
-    collections = []
-
-    if year <= 2012:
-        collections.append(
-            ee.ImageCollection("LANDSAT/LT05/C02/T1_L2")
-            .filterDate(start, end)
-            .filterBounds(region)
-            .map(prepare_landsat_57)
-        )
-        collections.append(
-            ee.ImageCollection("LANDSAT/LE07/C02/T1_L2")
-            .filterDate(start, end)
-            .filterBounds(region)
-            .map(prepare_landsat_57)
-        )
-    else:
-        collections.append(
-            ee.ImageCollection("LANDSAT/LC08/C02/T1_L2")
-            .filterDate(start, end)
-            .filterBounds(region)
-            .map(prepare_landsat_89)
-        )
-        if year >= 2021:
-            collections.append(
-                ee.ImageCollection("LANDSAT/LC09/C02/T1_L2")
-                .filterDate(start, end)
-                .filterBounds(region)
-                .map(prepare_landsat_89)
+    if year >= 2015:
+        def prepare_sentinel(image):
+            scl = image.select("SCL")
+            # Remove sombras, nuvens, cirrus, neve e pixels sem dados.
+            clear = (
+                scl.neq(0)
+                .And(scl.neq(1))
+                .And(scl.neq(3))
+                .And(scl.neq(8))
+                .And(scl.neq(9))
+                .And(scl.neq(10))
+                .And(scl.neq(11))
+            )
+            return (
+                image.updateMask(clear)
+                .select(["B4", "B3", "B2"], ["red", "green", "blue"])
+                .multiply(0.0001)
+                .copyProperties(image, ["system:time_start"])
             )
 
-    collection = collections[0]
-    for additional in collections[1:]:
-        collection = collection.merge(additional)
+        collection = (
+            ee.ImageCollection("COPERNICUS/S2_SR_HARMONIZED")
+            .filterDate(f"{year}-01-01", f"{year + 1}-01-01")
+            .filterBounds(region)
+            .filter(ee.Filter.lte("CLOUDY_PIXEL_PERCENTAGE", 80))
+            .map(prepare_sentinel)
+        )
+        source = "Copernicus Sentinel-2 SR Harmonized"
+        resolution = 10
+        vis = {"bands": ["red", "green", "blue"], "min": 0.02, "max": 0.30, "gamma": 1.15}
+    else:
+        def mask_clouds(image):
+            qa = image.select("QA_PIXEL")
+            mask = (
+                qa.bitwiseAnd(1 << 1).eq(0)
+                .And(qa.bitwiseAnd(1 << 3).eq(0))
+                .And(qa.bitwiseAnd(1 << 4).eq(0))
+            )
+            return image.updateMask(mask)
+
+        def prepare_landsat_57(image):
+            image = mask_clouds(image)
+            return (
+                image.select(["SR_B3", "SR_B2", "SR_B1"], ["red", "green", "blue"])
+                .multiply(0.0000275)
+                .add(-0.2)
+                .copyProperties(image, ["system:time_start"])
+            )
+
+        def prepare_landsat_89(image):
+            image = mask_clouds(image)
+            return (
+                image.select(["SR_B4", "SR_B3", "SR_B2"], ["red", "green", "blue"])
+                .multiply(0.0000275)
+                .add(-0.2)
+                .copyProperties(image, ["system:time_start"])
+            )
+
+        start_date, end_date = f"{year}-01-01", f"{year + 1}-01-01"
+        collections = [
+            ee.ImageCollection("LANDSAT/LT05/C02/T1_L2")
+            .filterDate(start_date, end_date).filterBounds(region).map(prepare_landsat_57),
+            ee.ImageCollection("LANDSAT/LE07/C02/T1_L2")
+            .filterDate(start_date, end_date).filterBounds(region).map(prepare_landsat_57),
+        ]
+        collection = collections[0].merge(collections[1])
+        source = "USGS/NASA Landsat Collection 2 Level-2"
+        resolution = 30
+        vis = {"bands": ["red", "green", "blue"], "min": 0.02, "max": 0.30, "gamma": 1.25}
 
     image_count = int(collection.size().getInfo())
     if image_count == 0:
-        raise RuntimeError(f"Não há cenas Landsat disponíveis para {year} nessa região.")
+        raise RuntimeError(f"Não há cenas de satélite disponíveis para {year} nessa região.")
 
     composite = collection.median().clip(region)
-    map_info = composite.getMapId({
-        "bands": ["red", "green", "blue"],
-        "min": 0.02,
-        "max": 0.30,
-        "gamma": 1.25,
-    })
-    return map_info["tile_fetcher"].url_format, image_count
+    map_info = composite.getMapId(vis)
+    return map_info["tile_fetcher"].url_format, image_count, source, resolution
 
 
 @app.get("/timeline/{year}/satellite")
@@ -240,21 +242,21 @@ def timeline_satellite(year: int) -> dict:
     if year < 1985 or year > 2025:
         raise HTTPException(
             status_code=422,
-            detail="Imagens históricas Landsat disponíveis neste recurso entre 1985 e 2025.",
+            detail="Imagens históricas disponíveis neste recurso entre 1985 e 2025.",
         )
     try:
-        tile_url, image_count = _landsat_tile_url(year)
-        logger.info("Imagem histórica Landsat pronta | ano=%s | cenas=%s", year, image_count)
+        tile_url, image_count, source, resolution = _satellite_tile_url(year)
+        logger.info("Imagem histórica pronta | ano=%s | fonte=%s | cenas=%s", year, source, image_count)
         return {
             "year": year,
             "available": True,
             "tile_url": tile_url,
-            "source": "USGS/NASA Landsat Collection 2 Level-2",
-            "resolution_m": 30,
+            "source": source,
+            "resolution_m": resolution,
             "image_count": image_count,
         }
     except Exception as exc:
-        logger.exception("Falha ao preparar imagem Landsat para %s", year)
+        logger.exception("Falha ao preparar imagem de satélite para %s", year)
         raise HTTPException(
             status_code=503,
             detail=f"Imagem histórica indisponível para {year}: {exc}",
