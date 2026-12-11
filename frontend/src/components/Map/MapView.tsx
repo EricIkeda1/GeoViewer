@@ -9,9 +9,10 @@ type Props = {
   data: MapData | null
   onLocate: () => void
   year: number
+  onYearChange: (year: number) => void
 }
 
-export default function MapView({ data, onLocate, year }: Props) {
+export default function MapView({ data, onLocate, year, onYearChange }: Props) {
   const [temporalData, setTemporalData] = useState<MapData | null>(null)
   const geoJsonKey = useMemo(() => JSON.stringify(data), [data])
   const temporalKey = useMemo(() => JSON.stringify(temporalData), [temporalData])
@@ -63,7 +64,7 @@ export default function MapView({ data, onLocate, year }: Props) {
         )}
         <MapControls onLocate={onLocate} />
       </MapContainer>
-      <TimelineControl year={year} onYearChange={(nextYear) => window.dispatchEvent(new CustomEvent('geoviewer:year-change', { detail: nextYear }))} layerAvailable={Boolean(temporalData?.features.length)} />
+      <TimelineControl year={year} onYearChange={onYearChange} layerAvailable={Boolean(temporalData?.features.length)} />
       <div className="map-attribution-note">Mapa-base © OpenStreetMap</div>
     </div>
   )
