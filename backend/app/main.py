@@ -158,7 +158,7 @@ def _satellite_tile_url(year: int) -> tuple[str, int, str, int]:
     municipality = _municipality_geometry()
     region = ee.Geometry(municipality.geometry.iloc[0].__geo_interface__)
 
-    if year >= 2015:
+    if year >= 2017:
         def prepare_sentinel(image):
             scl = image.select("SCL")
             # Remove sombras, nuvens, cirrus, neve e pixels sem dados.
