@@ -52,8 +52,8 @@ export default function TimelineControl({ year, onYearChange, layerAvailable, wa
             ? forecastAvailable
               ? 'Cenário experimental de expansão. Não representa edificações reais.'
               : 'Sem projeção disponível: o modelo ainda precisa ser treinado e validado.'
-            : layerAvailable
-              ? 'O polígono verde representa a área urbanizada classificada pelo MapBiomas. As casinhas são símbolos ilustrativos, não imóveis individuais.'
+            : layerAvailable || waterAvailable
+              ? 'Ocupação urbana e água são classificadas a partir dos mapas anuais do MapBiomas. As casinhas são símbolos ilustrativos, não imóveis individuais.'
               : 'Aguardando os GeoJSONs anuais do MapBiomas. Nenhuma rua, lago ou construção será inventada.'}
         </p>
       </div>
