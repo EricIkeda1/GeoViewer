@@ -1,41 +1,58 @@
-# Treinamento de modelos territoriais
+# IA de previsão da expansão urbana
 
-Esta etapa compara Random Forest e XGBoost para estimar a probabilidade de uma célula não urbanizada tornar-se urbanizada dentro de uma janela de cinco anos.
+O GeoViewer usa classificação supervisionada para estimar quais células atualmente não urbanizadas têm maior probabilidade de se tornarem urbanizadas em um horizonte de até cinco anos. A saída é uma projeção experimental, não uma previsão oficial de edificações.
 
-## Contrato do dataset
+## Fluxo completo
+1. Obtenha camadas anuais de área urbana e água do MapBiomas e prepare os GeoJSONs em `frontend/public/data/urban` e `frontend/public/data/water`.
+2. Gere amostras históricas em uma grade de 250 m usando apenas variáveis conhecidas no início de cada janela.
+3. Treine e compare Random Forest e XGBoost com holdout temporal e espacial.
+4. Gere uma projeção para 2030 em três cenários: controlado, tendência e acelerado.
+5. Abra o ano futuro na linha do tempo e alterne os cenários no seletor.
 
-O CSV deve conter uma linha por célula geográfica e, no mínimo:
-
-- `cell_id`: identificador único da célula.
-- `spatial_group`: identificador de um bloco/região para validação espacial.
-- `observation_year`: ano inicial da janela histórica de cinco anos (por exemplo, 2015 representa 2015→2020).
-- `urbanized_within_5y`: alvo binário (1 = transição observada para urbano dentro de cinco anos; 0 = não houve transição).
-- Variáveis explicativas medidas no início da janela: distância às vias, distância ao tecido urbano, declividade, uso/cobertura do solo, densidade urbana vizinha etc.
-
-O alvo não deve ser inferido da base cartográfica atual. Ele precisa ser construído comparando mapas históricos de uso e cobertura do solo em datas conhecidas. Exclua células que já eram urbanizadas no início da janela, quando o objetivo for prever expansão sobre áreas não urbanizadas.
-
-## Treinamento
-
-Na pasta `backend`, crie um ambiente virtual, instale as dependências e execute:
-
-```bash
-python -m venv .venv
-# Windows PowerShell:
-.venv\Scripts\Activate.ps1
-pip install -r requirements.txt
-python ml/train.py --data ../data/processed/urban_growth_training.csv
+## 1. Preparar dados históricos
+Na pasta `backend`, com o ambiente virtual ativado:
+```powershell
+python ml/prepare_training_data.py --years all
 ```
+O script procura pares de anos separados por cinco anos (por exemplo, 2015→2020). Para obter mais janelas de treino, exporte as camadas anuais do MapBiomas, não somente anos de cinco em cinco anos. O limite municipal é obtido do GeoJSON local; se ele não existir, o script usa o download oficial do IBGE.
 
-Quando `observation_year` estiver presente, o teste usa o período mais recente e o treinamento usa períodos anteriores. Com `spatial_group`, o teste também separa regiões inteiras que não aparecem no treinamento, formando um holdout temporal e espacial. Isso é mais rigoroso que uma divisão aleatória. Se não houver coluna temporal, o script usa validação espacial. Para desativar uma dimensão explicitamente, use `--time-column ""` ou `--group-column ""`.
+## 2. Treinar e avaliar
+```powershell
+pip install -r requirements.txt
+python ml/train.py --data data/processed/urban_growth_training.csv
+```
+Os pipelines são salvos em `artifacts/random_forest.joblib` e `artifacts/xgboost.joblib`; as métricas ficam em `artifacts/model_metadata.json`. A seleção automática usa a maior Average Precision no holdout temporal/espacial. O dataset precisa conter as classes 0 e 1.
 
-## Métricas
+## 3. Gerar cenários
+```powershell
+python ml/generate_forecast.py --base-year 2025 --year 2030 --scenario trend
+python ml/generate_forecast.py --base-year 2025 --year 2030 --scenario controlled
+python ml/generate_forecast.py --base-year 2025 --year 2030 --scenario accelerated
+```
+Os GeoJSONs são gravados em `frontend/public/data/urban/forecast/`. O cenário de tendência também gera `urban_2030.geojson`, usado como padrão pela API.
 
-O treinamento registra os períodos usados em treino e teste, a estratégia de validação, ROC-AUC, Average Precision, precisão, recall, F1 e acurácia. O período de teste deve ser confrontado com os mapas anuais oficiais do MapBiomas que deram origem ao alvo. Para classes desbalanceadas, dê atenção especial a Average Precision, recall e precisão. Compare modelos no mesmo conjunto de teste e não escolha apenas pela acurácia.
+Os cenários controlado e acelerado ajustam as chances (odds) do classificador em torno da tendência. São hipóteses de cenário, não modelos independentes nem políticas urbanísticas reais.
+
+## Variáveis
+- Fração da célula já urbanizada no ano-base.
+- Densidade urbana em raio de 1 km.
+- Distância ao tecido urbano existente.
+- Fração de água e distância à água.
+
+A grade usa EPSG:31982 para medições em metros e é exportada para EPSG:4326. A classe-alvo compara cobertura urbana observada em duas datas históricas e exclui células já urbanizadas no início.
+
+## API e interface
+- `GET /model/status`: estado do treinamento e métricas.
+- `GET /timeline/2030?scenario=trend`
+- `GET /timeline/2030?scenario=controlled`
+- `GET /timeline/2030?scenario=accelerated`
+
+O seletor aparece na linha do tempo para anos posteriores a 2025. As feições carregam probabilidade, cenário, ano-base, ano projetado e modelo.
 
 ## Limitações
-
-- O repositório ainda não contém o dataset histórico necessário; nenhum modelo real está treinado.
-- A previsão é experimental e não substitui instrumentos oficiais de planejamento urbano.
-- A validação espacial é o primeiro baseline. A evolução metodológica deverá incluir validação temporal com janelas históricas sucessivas e teste externo.
-- As variáveis devem ser calculadas sem usar informação posterior à data de referência, evitando vazamento temporal.
-- A probabilidade estimada depende da calibração do modelo e da representatividade dos dados.
+- Sem camadas históricas locais e modelo treinado, não haverá projeção; a interface não inventa dados.
+- A grade de 250 m modela tendência territorial, não lotes ou edifícios individuais.
+- O modelo ainda não incorpora zoneamento, plano diretor, licenças, infraestrutura futura, preço da terra ou decisões políticas.
+- Água é variável de contexto, não máscara legal de proteção. Para planejamento, adicionar APP, declividade, zoneamento e áreas protegidas oficiais.
+- Probabilidade é estimativa associativa; não significa que uma obra será construída.
+- A camada futura é projeção experimental e deve permanecer visualmente distinta das observações históricas.
