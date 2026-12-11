@@ -86,6 +86,15 @@ function IbiporaOrthoLayer() {
   return null
 }
 
+function DynamicZoomLimit({ maxZoom }: { maxZoom: number }) {
+  const map = useMap()
+  useEffect(() => {
+    map.setMaxZoom(maxZoom)
+    if (map.getZoom() > maxZoom) map.setZoom(maxZoom)
+  }, [map, maxZoom])
+  return null
+}
+
 export default function MapView({ data, onLocate, year, onYearChange }: Props) {
   const [urbanData, setUrbanData] = useState<MapData | null>(null)
   const [waterData, setWaterData] = useState<MapData | null>(null)
@@ -99,6 +108,7 @@ export default function MapView({ data, onLocate, year, onYearChange }: Props) {
   const [boundaryError, setBoundaryError] = useState('')
   const [satelliteTileUrl, setSatelliteTileUrl] = useState<string | null>(null)
   const [satelliteStatus, setSatelliteStatus] = useState('Buscando imagem histórica…')
+  const [superResolutionAvailable, setSuperResolutionAvailable] = useState(false)
 
   useEffect(() => {
     const controller = new AbortController()
