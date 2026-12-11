@@ -21,11 +21,48 @@ Visualizador web de dados cartográficos e geoespaciais, desenvolvido com React,
 - Lucide React
 - OpenStreetMap
 
-## Como executar
+## Estrutura do projeto
+
+O projeto está separado em duas aplicações principais:
+
+- `frontend/`: interface web em React, TypeScript, Vite e Leaflet.
+- `backend/`: API em Python/FastAPI, integração com fontes de dados e pipeline de Machine Learning.
+- `data/`: área compartilhada para documentação e dados processados utilizados no treinamento.
+
+```text
+GeoViewer/
+├── frontend/
+│   ├── public/
+│   │   └── data/
+│   ├── src/
+│   │   ├── components/
+│   │   ├── styles/
+│   │   ├── types/
+│   │   ├── App.tsx
+│   │   └── main.tsx
+│   ├── index.html
+│   ├── package.json
+│   ├── tsconfig*.json
+│   └── vite.config.ts
+├── backend/
+│   ├── app/
+│   ├── data_sources/
+│   ├── ml/
+│   └── requirements.txt
+├── data/
+│   ├── processed/
+│   └── README.md
+└── README.md
+```
+
+## Como executar o frontend
 
 Requisitos: Node.js 20 ou superior e npm.
 
+No terminal:
+
 ```bash
+cd frontend
 npm install
 npm run dev
 ```
@@ -42,7 +79,7 @@ npm run preview
 
 ## Dados cartográficos
 
-O diretório `public/data` contém o arquivo inicial `ibipora.geojson`, preparado para receber a base cartográfica. Para visualizar dados, importe um arquivo GeoJSON pela opção **Importar camada** no painel.
+O diretório `frontend/public/data` contém o arquivo inicial `ibipora.geojson`, preparado para receber a base cartográfica. Para visualizar dados, importe um arquivo GeoJSON pela opção **Importar camada** no painel.
 
 ### Fluxo recomendado para converter DWG
 
@@ -53,51 +90,7 @@ O diretório `public/data` contém o arquivo inicial `ibipora.geojson`, preparad
 
 > O projeto não converte DWG diretamente no navegador. A conversão e a validação do sistema de coordenadas fazem parte da preparação dos dados.
 
-## Estrutura
-
-```text
-src/
-  components/
-    Map/
-      MapControls.tsx
-      MapView.tsx
-  styles/
-    global.css
-  types/
-    geojson.ts
-  App.tsx
-  main.tsx
-public/
-  data/
-    ibipora.geojson
-```
-
-## Próximas evoluções
-
-- Controle individual de visibilidade e estilo das camadas.
-- Busca por endereço e localização.
-- Ferramentas de medição de distância e área.
-- Suporte a múltiplas fontes e formatos geoespaciais.
-- Backend geoespacial com PostGIS, caso necessário.
-
-## Licença
-
-Defina a licença do projeto antes de distribuir ou reutilizar os dados cartográficos de terceiros.
-
-
-## Previsão de expansão urbana (em desenvolvimento)
-
-O GeoViewer está evoluindo para uma plataforma experimental de inteligência geográfica. O objetivo é estimar a probabilidade de células territoriais não urbanizadas se tornarem urbanizadas em um horizonte de cinco anos, comparando Random Forest e XGBoost.
-
-### Arquitetura planejada
-
-- **Frontend:** React, TypeScript, Leaflet.
-- **API:** Python e FastAPI.
-- **Machine Learning:** scikit-learn e XGBoost.
-- **Geoprocessamento:** GeoPandas, Rasterio e Shapely (etapas de preparação de dados).
-- **Banco geográfico:** PostgreSQL + PostGIS (integração futura).
-
-### Executar a API
+## Executar o backend
 
 No Windows PowerShell:
 
@@ -114,6 +107,18 @@ A documentação interativa ficará disponível em `http://127.0.0.1:8000/docs`.
 ### Treinar os modelos
 
 Consulte [backend/ml/README.md](backend/ml/README.md) para o contrato do dataset e o comando de treinamento. O repositório ainda não contém uma série histórica preparada; portanto, os modelos ainda não foram treinados e a API não retorna previsões reais.
+
+## Previsão de expansão urbana (em desenvolvimento)
+
+O GeoViewer está evoluindo para uma plataforma experimental de inteligência geográfica. O objetivo é estimar a probabilidade de células territoriais não urbanizadas se tornarem urbanizadas em um horizonte de cinco anos, comparando Random Forest e XGBoost.
+
+### Arquitetura
+
+- **Frontend:** React, TypeScript e Leaflet.
+- **API:** Python e FastAPI.
+- **Machine Learning:** scikit-learn e XGBoost.
+- **Geoprocessamento:** GeoPandas, Rasterio e Shapely.
+- **Banco geográfico:** PostgreSQL + PostGIS (integração futura).
 
 ### Situação atual
 
@@ -134,4 +139,4 @@ Consulte [backend/ml/README.md](backend/ml/README.md) para o contrato do dataset
 
 A coleta automatizada está documentada em [backend/data_sources/README.md](backend/data_sources/README.md). O script consulta a série MapBiomas Collection 11 (1985-2025, classe urbana 24, resolução de 30 m) pelo Google Earth Engine e utiliza o limite municipal do IBGE para Ibiporã. A execução requer autenticação e um projeto Google Earth Engine configurado pelo usuário.
 
-A comparação dos algoritmos será feita no mesmo período histórico reservado para teste. O pipeline agora prioriza holdout temporal e espacial quando o CSV contém `observation_year` e `spatial_group`. O repositório contém a integração, mas os dados ainda precisam ser efetivamente coletados e os modelos treinados; portanto, ainda não há métricas nem previsões reais.
+A comparação dos algoritmos será feita no mesmo período histórico reservado para teste. O pipeline prioriza holdout temporal e espacial quando o CSV contém `observation_year` e `spatial_group`. O repositório contém a integração, mas os dados ainda precisam ser efetivamente coletados e os modelos treinados; portanto, ainda não há métricas nem previsões reais.
