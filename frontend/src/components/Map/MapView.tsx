@@ -109,6 +109,7 @@ export default function MapView({ data, onLocate, year, onYearChange }: Props) {
   const [satelliteTileUrl, setSatelliteTileUrl] = useState<string | null>(null)
   const [satelliteStatus, setSatelliteStatus] = useState('Buscando imagem histórica…')
   const [superResolutionAvailable, setSuperResolutionAvailable] = useState(false)
+  const [showSuperResolution, setShowSuperResolution] = useState(true)
 
   useEffect(() => {
     const controller = new AbortController()
@@ -145,7 +146,10 @@ export default function MapView({ data, onLocate, year, onYearChange }: Props) {
         return response.json()
       })
       .then((status: { available: boolean }) => {
-        if (!controller.signal.aborted) setSuperResolutionAvailable(status.available)
+        if (!controller.signal.aborted) {
+          setSuperResolutionAvailable(status.available)
+          setShowSuperResolution(status.available)
+        }
       })
       .catch((error: unknown) => {
         if (error instanceof Error && error.name !== 'AbortError') console.warn('Super-resolução indisponível:', error.message)
@@ -234,10 +238,10 @@ export default function MapView({ data, onLocate, year, onYearChange }: Props) {
   return (
     <div className="map-shell">
       <MapContainer center={[-23.269, -51.048]} zoom={13} minZoom={3} maxZoom={20} zoomControl={false} scrollWheelZoom className="leaflet-map">
-        <DynamicZoomLimit maxZoom={year === 2021 ? 20 : superResolutionAvailable ? 16 : year >= 2015 ? 14 : 12} />
+        <DynamicZoomLimit maxZoom={year === 2021 ? 20 : superResolutionAvailable && showSuperResolution ? 16 : year >= 2015 ? 14 : 12} />
         {year === 2021 && <IbiporaOrthoLayer />}
-        {superResolutionAvailable && year !== 2021 && <TileLayer key={'super-resolution-' + year} url={API_BASE + '/timeline/' + year + '/super-resolution/{z}/{x}/{y}.png'} attribution='Reconstrução por IA: ESA OpenSR SEN2-SR · Sentinel-2' maxNativeZoom={16} maxZoom={20} opacity={1} />}
-        {satelliteTileUrl && year !== 2021 && !superResolutionAvailable && (
+        {superResolutionAvailable && showSuperResolution && year !== 2021 && <TileLayer key={'super-resolution-' + year} url={API_BASE + '/timeline/' + year + '/super-resolution/{z}/{x}/{y}.png'} attribution='Reconstrução por IA: ESA OpenSR SEN2-SR · Sentinel-2' maxNativeZoom={16} maxZoom={20} opacity={1} />}
+        {satelliteTileUrl && year !== 2021 && (!superResolutionAvailable || !showSuperResolution) && (
           <TileLayer
             key={`satellite-${year}`}
             url={satelliteTileUrl}
@@ -312,8 +316,13 @@ export default function MapView({ data, onLocate, year, onYearChange }: Props) {
         forecastAvailable={forecastAvailable}
         loadError={loadError}
       />
-      <div className="map-reference-toggle" role="status">
-        {year === 2021 ? 'Ortofoto oficial de alta resolução ativa' : superResolutionAvailable ? 'Imagem Sentinel-2 aprimorada por IA · grade de 2,5 m' : satelliteTileUrl ? 'Imagem histórica ativa · zoom limitado à resolução da fonte' : 'Imagem histórica indisponível'}
+      <div className="map-reference-toggle" role={superResolutionAvailable && year !== 2021 ? 'group' : 'status'} aria-label="Modo de imagem histórica">
+        {superResolutionAvailable && year !== 2021 ? (
+          <>
+            <button type="button" className={!showSuperResolution ? 'active' : ''} onClick={() => setShowSuperResolution(false)}>Original · 10 m</button>
+            <button type="button" className={showSuperResolution ? 'active' : ''} onClick={() => setShowSuperResolution(true)}>IA · 2,5 m</button>
+          </>
+        ) : year === 2021 ? 'Ortofoto oficial de alta resolução ativa' : satelliteTileUrl ? 'Imagem histórica ativa · zoom limitado à resolução da fonte' : 'Imagem histórica indisponível'}
       </div>
       <div className="map-attribution-note">
         {boundaryError ? `Limite IBGE: ${boundaryError}` : 'Referência espacial única: limite municipal oficial do IBGE · EPSG:4326'} · {satelliteStatus}
