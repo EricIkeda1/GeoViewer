@@ -218,14 +218,9 @@ export default function MapView({ data, onLocate, year, onYearChange }: Props) {
         forecastAvailable={forecastAvailable}
         loadError={loadError}
       />
-      <button
-        type="button"
-        className="map-reference-toggle"
-        onClick={() => window.location.reload()}
-        aria-label="Recarregar referências cartográficas"
-      >
+      <div className="map-reference-toggle" role="status">
         {satelliteTileUrl ? 'Imagem histórica Landsat ativa' : 'Imagem histórica indisponível'}
-      </button>
+      </div>
       <div className="map-attribution-note">
         {boundaryError ? `Limite IBGE: ${boundaryError}` : 'Referência espacial única: limite municipal oficial do IBGE · EPSG:4326'} · {satelliteStatus}
       </div>
