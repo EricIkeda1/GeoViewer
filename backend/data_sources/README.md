@@ -2,12 +2,12 @@
 
 ## MapBiomas - urbanização anual
 
-O script `fetch_mapbiomas.py` consulta o produto oficial **MapBiomas Collection 11 - Cobertura 30 m** pelo Google Earth Engine e recorta a análise ao limite municipal de Ibiporã obtido da malha do IBGE por meio do pacote geobr.
+O script `fetch_mapbiomas.py` consulta o produto oficial **MapBiomas Collection 11 - Cobertura 30 m** pelo Google Earth Engine e recorta a análise ao limite municipal oficial do IBGE (Malha Municipal 2025), baixado e filtrado pelo módulo `ibge_boundary.py`.
 
 - Período disponível configurado: 1985 a 2025.
 - Classe urbana: código 24.
 - Unidade da estatística: hectares.
-- Limite territorial: município de Ibiporã, código IBGE 4110001.
+- Limite territorial: município de Ibiporã, código IBGE 4109807 (Malha Municipal 2025).
 - Saídas: série anual de área urbanizada em CSV e metadados JSON.
 - Opcional: exportação dos rasters anuais GeoTIFF para o Google Drive.
 
@@ -30,6 +30,23 @@ pip install -r requirements.txt
 Copie `backend/.env.example` para `backend/.env` e preencha `EE_PROJECT_ID` com o ID do projeto Google Cloud registrado no Earth Engine. O arquivo `.env` é ignorado pelo Git e não deve ser enviado ao repositório. Instale as dependências com `pip install -r requirements.txt`.
 
 Na primeira execução, o script solicitará a autenticação da sua conta Google pelo fluxo do Earth Engine. Não coloque API Keys, Client Secrets OAuth ou arquivos de credenciais no `.env` para essa autenticação local.
+
+### Baixar e gerar o limite municipal de Ibiporã
+
+Com o ambiente virtual ativado e as dependências instaladas, execute a partir da pasta `backend`:
+
+```powershell
+python data_sources/ibge_boundary.py
+```
+
+O módulo baixa o arquivo oficial `PR_Municipios_2025.zip` do FTP do IBGE, seleciona Ibiporã pelo código 4109807, converte a geometria para EPSG:4326 e gera:
+
+- `data/raw/ibge/ibipora_4109807.geojson`
+- `frontend/public/data/ibipora.geojson`
+
+O ZIP e os arquivos brutos permanecem em `data/raw/ibge/municipios_pr` e não devem ser enviados ao Git. O GeoJSON do frontend é gerado localmente pelo comando.
+
+Fonte direta: [IBGE — Malha Municipal 2025, Paraná](https://geoftp.ibge.gov.br/organizacao_do_territorio/malhas_territoriais/malhas_municipais/municipio_2025/UFs/PR/PR_Municipios_2025.zip).
 
 ### Consultar a série histórica
 
