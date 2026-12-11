@@ -25,16 +25,22 @@ python -m venv .venv
 pip install -r requirements.txt
 ```
 
+### Configurar o projeto Earth Engine
+
+Copie `backend/.env.example` para `backend/.env` e preencha `EE_PROJECT_ID` com o ID do projeto Google Cloud registrado no Earth Engine. O arquivo `.env` é ignorado pelo Git e não deve ser enviado ao repositório. Instale as dependências com `pip install -r requirements.txt`.
+
+Na primeira execução, o script solicitará a autenticação da sua conta Google pelo fluxo do Earth Engine. Não coloque API Keys, Client Secrets OAuth ou arquivos de credenciais no `.env` para essa autenticação local.
+
 ### Consultar a série histórica
 
 ```powershell
-python data_sources/fetch_mapbiomas.py --ee-project SEU_ID_DO_PROJETO
+python data_sources/fetch_mapbiomas.py
 ```
 
 Para também iniciar a exportação dos mapas anuais ao Google Drive:
 
 ```powershell
-python data_sources/fetch_mapbiomas.py --ee-project SEU_ID_DO_PROJETO --export-rasters
+python data_sources/fetch_mapbiomas.py --export-rasters
 ```
 
 Na primeira execução, o Earth Engine solicitará autenticação. As exportações GeoTIFF são tarefas do Google Earth Engine e precisam ser acompanhadas no painel Tasks do Code Editor ou na interface de tarefas da conta.
