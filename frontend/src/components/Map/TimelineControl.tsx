@@ -7,15 +7,25 @@ type Props = {
   layerAvailable: boolean
   waterAvailable: boolean
   waterFeatureCount: number
+  urbanFeatureCount: number
+  previousUrbanCount: number | null
+  previousWaterCount: number | null
   roadsAvailable: boolean
   roadFeatureCount: number
   loading: boolean
   forecastAvailable: boolean
+  loadError: string
 }
 
 const FIRST_YEAR = 1985
 const LAST_YEAR = 2030
 const LAST_OBSERVED_YEAR = 2025
+
+function difference(current: number, previous: number | null): string {
+  if (previous === null) return 'comparação indisponível'
+  const delta = current - previous
+  return `${delta > 0 ? '+' : ''}${delta} em relação à consulta anterior`
+}
 
 export default function TimelineControl({
   year,
@@ -23,10 +33,14 @@ export default function TimelineControl({
   layerAvailable,
   waterAvailable,
   waterFeatureCount,
+  urbanFeatureCount,
+  previousUrbanCount,
+  previousWaterCount,
   roadsAvailable,
   roadFeatureCount,
   loading,
   forecastAvailable,
+  loadError,
 }: Props) {
   const periodLabel = useMemo(
     () => year <= LAST_OBSERVED_YEAR ? 'Período histórico' : 'Cenário futuro',
@@ -59,24 +73,31 @@ export default function TimelineControl({
       <div className="timeline-years"><span>1985</span><span>2000</span><span>2015</span><span>2025</span><span>2030</span></div>
 
       <div className="timeline-metrics">
-        <span>{loading ? 'Atualizando o mapa…' : `Ano aplicado ao mapa: ${year}`}</span>
+        <span>{loading ? `Consultando backend para ${year}…` : loadError ? 'Falha ao consultar API' : `Ano aplicado ao mapa: ${year}`}</span>
         <span>{hasAnyLayer ? 'Dados do período disponíveis' : 'Dados deste ano não encontrados'}</span>
       </div>
       <div className="timeline-layer-summary">
-        <span className={layerAvailable ? 'available' : ''}>● Ocupação urbana</span>
+        <span className={layerAvailable ? 'available' : ''}>● Ocupação urbana ({urbanFeatureCount.toLocaleString('pt-BR')})</span>
         <span className={waterAvailable ? 'available water' : ''}>● Água ({waterFeatureCount.toLocaleString('pt-BR')})</span>
         <span className={roadsAvailable ? 'available roads' : ''}>● Ruas OSM ({roadFeatureCount.toLocaleString('pt-BR')})</span>
+      </div>
+      <div className="timeline-comparison">
+        <div><span>URBANIZAÇÃO</span><strong>{difference(urbanFeatureCount, previousUrbanCount)}</strong></div>
+        <div><span>ÁGUA</span><strong>{difference(waterFeatureCount, previousWaterCount)}</strong></div>
+        <small>Diferença em relação ao ano consultado imediatamente antes; quantidade de feições, não área territorial.</small>
       </div>
       <div className="timeline-status">
         <TrendingUp size={15} />
         <p>
-          {year > LAST_OBSERVED_YEAR
-            ? forecastAvailable
-              ? 'Cenário experimental de expansão; não representa edificações reais.'
-              : 'Sem projeção disponível: o modelo ainda precisa ser treinado e validado.'
-            : hasAnyLayer
-              ? 'As camadas exibidas correspondem ao ano selecionado. Ruas OSM representam registros históricos da base, não um cadastro oficial completo.'
-              : 'O ano selecionado mudou, mas os GeoJSONs desse período ainda não estão publicados em frontend/public/data. O mapa não inventa ruas, lagos ou edificações.'}
+          {loadError
+            ? 'Não foi possível consultar os dados no backend. Confira se a API está em execução.'
+            : year > LAST_OBSERVED_YEAR
+              ? forecastAvailable
+                ? 'Cenário experimental de expansão; não representa edificações reais.'
+                : 'Sem projeção disponível: o modelo ainda precisa ser treinado e validado.'
+              : hasAnyLayer
+                ? 'As camadas exibidas correspondem ao ano selecionado. Ruas e mapa-base atuais não representam esse período histórico.'
+                : 'O ano selecionado mudou, mas não há GeoJSON publicado para uma ou mais camadas deste período.'}
         </p>
       </div>
     </section>
