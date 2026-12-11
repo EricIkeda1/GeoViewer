@@ -104,6 +104,7 @@ export default function MapView({ data, onLocate, year, onYearChange }: Props) {
   const [previousCounts, setPreviousCounts] = useState<{ urban: number; water: number } | null>(null)
   const lastCounts = useRef<{ urban: number; water: number } | null>(null)
   const [forecastAvailable, setForecastAvailable] = useState(false)
+  const [forecastScenario, setForecastScenario] = useState<'controlled' | 'trend' | 'accelerated'>('trend')
   const [boundaryData, setBoundaryData] = useState<MapData | null>(null)
   const [boundaryError, setBoundaryError] = useState('')
   const [satelliteTileUrl, setSatelliteTileUrl] = useState<string | null>(null)
@@ -167,7 +168,7 @@ export default function MapView({ data, onLocate, year, onYearChange }: Props) {
     setUpdatedNotice(false)
     setLoadingYear(true)
 
-    fetch(`${API_BASE}/timeline/${year}`, { signal: controller.signal, cache: 'no-store' })
+    fetch(`${API_BASE}/timeline/${year}${year > 2025 ? `?scenario=${forecastScenario}` : ''}`, { signal: controller.signal, cache: 'no-store' })
       .then(async (response) => {
         if (!response.ok) {
           const body = await response.json().catch(() => null)
@@ -222,7 +223,7 @@ export default function MapView({ data, onLocate, year, onYearChange }: Props) {
       })
 
     return () => controller.abort()
-  }, [year])
+  }, [year, forecastScenario])
 
   useEffect(() => {
     if (!updatedNotice) return
@@ -314,6 +315,8 @@ export default function MapView({ data, onLocate, year, onYearChange }: Props) {
         roadFeatureCount={0}
         loading={loadingYear}
         forecastAvailable={forecastAvailable}
+        forecastScenario={forecastScenario}
+        onForecastScenarioChange={setForecastScenario}
         loadError={loadError}
       />
       <div className="map-reference-toggle" role={superResolutionAvailable && year !== 2021 ? 'group' : 'status'} aria-label="Modo de imagem histórica">
