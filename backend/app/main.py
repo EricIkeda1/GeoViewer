@@ -6,7 +6,7 @@ import os
 
 import joblib
 import pandas as pd
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Response
 from fastapi.middleware.cors import CORSMiddleware
 from dotenv import load_dotenv
 
@@ -27,6 +27,7 @@ ARTIFACTS = ROOT / "artifacts"
 METADATA_PATH = ARTIFACTS / "model_metadata.json"
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 HISTORICAL_DATA = PROJECT_ROOT / "frontend" / "public" / "data"
+SUPER_RESOLUTION_DATA = ROOT / "data" / "processed" / "super_resolution"
 
 app = FastAPI(
     title="GeoViewer Urban Growth API",
@@ -272,6 +273,57 @@ def _satellite_tile_url(year: int) -> tuple[str, int, str, int]:
     composite = collection.median().clip(region)
     map_info = composite.getMapId(vis)
     return map_info["tile_fetcher"].url_format, image_count, source, resolution
+
+
+@app.get("/timeline/{year}/super-resolution/status")
+def super_resolution_status(year: int) -> dict:
+    """Informa se existe um GeoTIFF super-resolvido e pronto para servir em tiles."""
+    if year < 2017 or year > 2025:
+        return {
+            "year": year,
+            "available": False,
+            "reason": "O preset SEN2-SR é destinado a imagens Sentinel-2 SR de 2017 a 2025.",
+        }
+
+    raster_path = SUPER_RESOLUTION_DATA / f"sentinel2_{year}_sr.tif"
+    return {
+        "year": year,
+        "available": raster_path.is_file(),
+        "source": "Copernicus Sentinel-2 SR Harmonized + ESA OpenSR SEN2-SR",
+        "original_resolution_m": 10,
+        "output_grid_m": 2.5,
+        "scale_factor": 4,
+        "kind": "ai_reconstruction",
+        "disclaimer": (
+            "Grade reconstruída por IA. Não representa uma nova captura física "
+            "de 2,5 m nem comprova objetos individuais."
+        ),
+    }
+
+
+@app.get("/timeline/{year}/super-resolution/{z}/{x}/{y}.png")
+def super_resolution_tile(year: int, z: int, x: int, y: int) -> Response:
+    """Serve tiles XYZ do GeoTIFF super-resolvido, mantendo sua georreferência."""
+    status = super_resolution_status(year)
+    if not status["available"]:
+        raise HTTPException(status_code=404, detail="Imagem super-resolvida ainda não foi processada.")
+
+    raster_path = SUPER_RESOLUTION_DATA / f"sentinel2_{year}_sr.tif"
+    try:
+        from rio_tiler.io import Reader
+
+        with Reader(str(raster_path)) as raster:
+            tile = raster.tile(x, y, z)
+            content = tile.render(img_format="PNG")
+        return Response(content=content, media_type="image/png")
+    except ImportError as exc:
+        raise HTTPException(
+            status_code=503,
+            detail="Instale backend/requirements-super-resolution.txt para habilitar tiles de IA.",
+        ) from exc
+    except Exception as exc:
+        logger.exception("Falha ao gerar tile super-resolvido | ano=%s | z=%s | x=%s | y=%s", year, z, x, y)
+        raise HTTPException(status_code=503, detail=f"Falha ao gerar tile super-resolvido: {exc}") from exc
 
 
 @app.get("/timeline/{year}/satellite")
