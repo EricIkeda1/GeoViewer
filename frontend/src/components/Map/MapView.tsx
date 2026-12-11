@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import type { Layer } from 'leaflet'
 import { GeoJSON, MapContainer, TileLayer } from 'react-leaflet'
 import type { MapData } from '../../types/geojson'
@@ -12,56 +12,57 @@ type Props = {
   onYearChange: (year: number) => void
 }
 
-async function loadGeoJson(path: string, signal: AbortSignal): Promise<MapData | null> {
-  const response = await fetch(path, { signal, cache: 'no-store' })
-  if (response.status === 404) return null
-  if (!response.ok) throw new Error(`Falha ao carregar ${path}: HTTP ${response.status}`)
-  const json: unknown = await response.json()
-  if (
-    !json ||
-    typeof json !== 'object' ||
-    !('type' in json) ||
-    json.type !== 'FeatureCollection' ||
-    !('features' in json) ||
-    !Array.isArray(json.features)
-  ) {
-    throw new Error(`GeoJSON inválido: ${path}`)
-  }
-  return json as MapData
+type TimelineResponse = {
+  year: number
+  source: string
+  urban: MapData | null
+  water: MapData | null
+  counts: { urban: number; water: number }
+  available: { urban: boolean; water: boolean }
 }
+
+const API_BASE = (import.meta.env.VITE_API_URL || 'http://127.0.0.1:8000').replace(/\/$/, '')
 
 export default function MapView({ data, onLocate, year, onYearChange }: Props) {
   const [urbanData, setUrbanData] = useState<MapData | null>(null)
   const [waterData, setWaterData] = useState<MapData | null>(null)
   const [loadingYear, setLoadingYear] = useState(false)
+  const [loadError, setLoadError] = useState('')
+  const [updatedNotice, setUpdatedNotice] = useState(false)
+  const [previousCounts, setPreviousCounts] = useState<{ urban: number; water: number } | null>(null)
+  const lastCounts = useRef<{ urban: number; water: number } | null>(null)
   const [forecastAvailable, setForecastAvailable] = useState(false)
   const [showReferenceMap, setShowReferenceMap] = useState(true)
 
   useEffect(() => {
     const controller = new AbortController()
-    const isForecast = year > 2025
-    const urbanPath = isForecast
-      ? `/data/urban/forecast/urban_${year}.geojson`
-      : `/data/urban/urban_${year}.geojson`
-
-    // Limpa imediatamente o ano anterior para nunca misturar períodos.
     setUrbanData(null)
     setWaterData(null)
     setForecastAvailable(false)
+    setLoadError('')
+    setUpdatedNotice(false)
     setLoadingYear(true)
 
-    Promise.all([
-      loadGeoJson(urbanPath, controller.signal),
-      loadGeoJson(`/data/water/water_${year}.geojson`, controller.signal),
-    ])
-      .then(([urban, water]) => {
+    fetch(`${API_BASE}/timeline/${year}`, { signal: controller.signal, cache: 'no-store' })
+      .then(async (response) => {
+        if (!response.ok) {
+          const body = await response.json().catch(() => null)
+          throw new Error(body?.detail || `Falha ao carregar o ano ${year} (HTTP ${response.status})`)
+        }
+        return response.json() as Promise<TimelineResponse>
+      })
+      .then((result) => {
         if (controller.signal.aborted) return
-        setUrbanData(urban)
-        setWaterData(water)
-        setForecastAvailable(isForecast && Boolean(urban?.features.length))
+        if (lastCounts.current) setPreviousCounts(lastCounts.current)
+        setUrbanData(result.urban)
+        setWaterData(result.water)
+        setForecastAvailable(year > 2025 && Boolean(result.urban?.features.length))
+        lastCounts.current = result.counts
+        setUpdatedNotice(true)
       })
       .catch((error: unknown) => {
         if (error instanceof Error && error.name !== 'AbortError') {
+          setLoadError(error.message)
           console.error(`Não foi possível carregar as camadas de ${year}:`, error)
         }
       })
@@ -72,8 +73,16 @@ export default function MapView({ data, onLocate, year, onYearChange }: Props) {
     return () => controller.abort()
   }, [year])
 
+  useEffect(() => {
+    if (!updatedNotice) return
+    const timeout = window.setTimeout(() => setUpdatedNotice(false), 3200)
+    return () => window.clearTimeout(timeout)
+  }, [updatedNotice, year])
+
   const urbanAvailable = Boolean(urbanData?.features.length)
   const waterAvailable = Boolean(waterData?.features.length)
+  const urbanCount = urbanData?.features.length ?? 0
+  const waterCount = waterData?.features.length ?? 0
 
   return (
     <div className="map-shell">
@@ -116,19 +125,33 @@ export default function MapView({ data, onLocate, year, onYearChange }: Props) {
       <div className="map-year-indicator" aria-live="polite">
         <span>ANO EXIBIDO</span>
         <strong>{year}</strong>
-        <small>{loadingYear ? 'Atualizando mapa…' : urbanAvailable || waterAvailable ? 'Camadas do período carregadas' : 'Sem dados cartográficos deste ano'}</small>
+        <small>{loadingYear ? 'Atualizando mapa…' : loadError ? 'Falha na atualização' : urbanAvailable || waterAvailable ? 'Camadas do período carregadas' : 'Sem dados cartográficos deste ano'}</small>
       </div>
+
+      {(loadingYear || updatedNotice || loadError) && (
+        <div className={`timeline-feedback ${loadError ? 'error' : updatedNotice ? 'success' : 'loading'}`} role="status" aria-live="polite">
+          <span className="timeline-feedback-icon">{loadingYear ? '◌' : loadError ? '!' : '✓'}</span>
+          <div>
+            <strong>{loadingYear ? `Atualizando território para ${year}…` : loadError ? 'Não foi possível atualizar o mapa' : `Mapa atualizado — ${year}`}</strong>
+            <small>{loadingYear ? 'Consultando as camadas históricas no backend' : loadError || `${urbanCount} áreas urbanas · ${waterCount} feições de água`}</small>
+          </div>
+        </div>
+      )}
 
       <TimelineControl
         year={year}
         onYearChange={onYearChange}
         layerAvailable={urbanAvailable}
         waterAvailable={waterAvailable}
-        waterFeatureCount={waterData?.features.length ?? 0}
+        waterFeatureCount={waterCount}
+        urbanFeatureCount={urbanCount}
+        previousUrbanCount={previousCounts?.urban ?? null}
+        previousWaterCount={previousCounts?.water ?? null}
         roadsAvailable={false}
         roadFeatureCount={0}
         loading={loadingYear}
         forecastAvailable={forecastAvailable}
+        loadError={loadError}
       />
       <button
         type="button"
