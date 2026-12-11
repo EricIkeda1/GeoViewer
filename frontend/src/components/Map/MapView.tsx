@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import type { Layer } from 'leaflet'
-import { GeoJSON, MapContainer } from 'react-leaflet'
+import { GeoJSON, MapContainer, TileLayer } from 'react-leaflet'
 import type { MapData } from '../../types/geojson'
 import MapControls from './MapControls'
 import TimelineControl from './TimelineControl'
@@ -35,6 +35,7 @@ export default function MapView({ data, onLocate, year, onYearChange }: Props) {
   const [waterData, setWaterData] = useState<MapData | null>(null)
   const [loadingYear, setLoadingYear] = useState(false)
   const [forecastAvailable, setForecastAvailable] = useState(false)
+  const [showReferenceMap, setShowReferenceMap] = useState(true)
 
   useEffect(() => {
     const controller = new AbortController()
@@ -77,6 +78,14 @@ export default function MapView({ data, onLocate, year, onYearChange }: Props) {
   return (
     <div className="map-shell">
       <MapContainer center={[-23.269, -51.048]} zoom={13} minZoom={3} maxZoom={20} zoomControl={false} scrollWheelZoom className="leaflet-map">
+        {showReferenceMap && (
+          <TileLayer
+            attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a>'
+            url="https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png"
+            subdomains="abcd"
+            maxZoom={20}
+          />
+        )}
         {data && data.features.length > 0 && (
           <GeoJSON data={data} style={() => ({ color: '#2563eb', weight: 2, fillColor: '#60a5fa', fillOpacity: 0.12 })}
             onEachFeature={(feature, layer: Layer) => {
@@ -121,7 +130,19 @@ export default function MapView({ data, onLocate, year, onYearChange }: Props) {
         loading={loadingYear}
         forecastAvailable={forecastAvailable}
       />
-      <div className="map-attribution-note">Fundo neutro · apenas camadas do ano selecionado</div>
+      <button
+        type="button"
+        className="map-reference-toggle"
+        onClick={() => setShowReferenceMap((visible) => !visible)}
+        aria-pressed={showReferenceMap}
+      >
+        {showReferenceMap ? 'Ocultar mapa de referência' : 'Mostrar mapa de referência'}
+      </button>
+      <div className="map-attribution-note">
+        {showReferenceMap
+          ? 'Mapa-base atual para orientação — ruas e água não representam o ano selecionado'
+          : 'Fundo neutro — somente camadas históricas disponíveis'}
+      </div>
     </div>
   )
 }
