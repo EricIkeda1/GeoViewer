@@ -197,3 +197,11 @@ button:focus-visible, a:focus-visible, input:focus-visible { outline: 2px solid 
 .timeline-layer-summary .available.water { color: #77c9eb; }
 .timeline-layer-summary .available.roads { color: #f0b36d; }
 .timeline-layer-summary span:first-letter { color: #7890a9; }
+
+
+/* Indicador do ano aplicado às camadas do mapa */
+.map-year-indicator { position: absolute; z-index: 450; top: 15px; right: 62px; display: flex; flex-direction: column; gap: 2px; min-width: 112px; padding: 8px 11px; border: 1px solid #46566a; border-radius: 8px; background: #202a37ed; box-shadow: 0 3px 12px #0b111a35; pointer-events: none; }
+.map-year-indicator span { color: #91a1b5; font-size: 8px; font-weight: 700; letter-spacing: .9px; }
+.map-year-indicator strong { color: #e7eef7; font: 800 20px Manrope, sans-serif; font-variant-numeric: tabular-nums; }
+.map-year-indicator small { color: #a8bbce; font-size: 8px; }
+@media (max-width: 760px) { .map-year-indicator { top: 10px; right: 55px; min-width: 100px; padding: 7px 9px; } }
