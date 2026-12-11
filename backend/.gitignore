@@ -8,3 +8,6 @@ artifacts/model_metadata.json
 # Variáveis locais e credenciais
 .env
 !.env.example
+
+# Dados brutos baixados localmente (IBGE, rasters etc.)
+../../data/raw/
