@@ -36,8 +36,52 @@ METADATA_PATH = ARTIFACTS / "model_metadata.json"
 DEFAULT_EXCLUDED = {"cell_id", "grid_id", "year", "observation_year", "spatial_group"}
 
 
-def split_data(frame: pd.DataFrame, target: str, group_column: str | None):
-    """Prefer spatially grouped holdout to reduce neighboring-cell leakage."""
+def split_data(
+    frame: pd.DataFrame,
+    target: str,
+    group_column: str | None,
+    time_column: str | None,
+):
+    """Holdout temporal e, quando disponível, também espacial."""
+    if time_column and time_column in frame.columns:
+        years = sorted(frame[time_column].dropna().unique().tolist())
+        if len(years) < 2:
+            raise ValueError(
+                f"A validação temporal exige pelo menos dois períodos em '{time_column}'."
+            )
+        latest_year = years[-1]
+        latest = frame[frame[time_column] == latest_year].copy()
+        historical = frame[frame[time_column] < latest_year].copy()
+
+        if group_column:
+            if group_column not in frame.columns:
+                raise ValueError(f"Coluna de agrupamento não encontrada: {group_column}")
+            splitter = GroupShuffleSplit(n_splits=1, test_size=0.2, random_state=42)
+            _, heldout_idx = next(
+                splitter.split(latest, latest[target], groups=latest[group_column])
+            )
+            heldout_groups = set(latest.iloc[heldout_idx][group_column].unique())
+            test = latest[latest[group_column].isin(heldout_groups)].copy()
+            train = historical[~historical[group_column].isin(heldout_groups)].copy()
+            strategy = "temporal_and_spatial_holdout"
+        else:
+            warnings.warn(
+                "Validação temporal sem bloqueio espacial; regiões próximas podem "
+                "compartilhar padrões entre treino e teste.",
+                stacklevel=2,
+            )
+            train, test = historical, latest
+            strategy = "temporal_holdout"
+
+        if train.empty or test.empty:
+            raise ValueError("A divisão temporal/espacial produziu treino ou teste vazio.")
+        if train[target].nunique() < 2 or test[target].nunique() < 2:
+            raise ValueError(
+                "Treino e teste precisam conter as classes 0 e 1. "
+                "Revise os períodos históricos ou o tamanho dos grupos espaciais."
+            )
+        return train, test, strategy
+
     if group_column:
         if group_column not in frame.columns:
             raise ValueError(f"Coluna de agrupamento não encontrada: {group_column}")
@@ -48,8 +92,8 @@ def split_data(frame: pd.DataFrame, target: str, group_column: str | None):
         return frame.iloc[train_idx], frame.iloc[test_idx], "spatial_group_holdout"
 
     warnings.warn(
-        "Sem --group-column: usando divisão estratificada aleatória. "
-        "As métricas podem ser otimistas devido à dependência espacial.",
+        "Sem coluna temporal ou espacial: usando divisão estratificada aleatória. "
+        "As métricas podem ser otimistas.",
         stacklevel=2,
     )
     train, test = train_test_split(
@@ -106,6 +150,11 @@ def main() -> None:
         help="Coluna que identifica blocos/regiões para holdout espacial. Use '' para desativar.",
     )
     parser.add_argument("--threshold", type=float, default=0.5)
+    parser.add_argument(
+        "--time-column",
+        default="observation_year",
+        help="Coluna do ano inicial da janela histórica; use string vazia para desativar.",
+    )
     args = parser.parse_args()
 
     data_path = Path(args.data)
@@ -118,11 +167,14 @@ def main() -> None:
         raise ValueError("O alvo precisa conter as duas classes binárias: 0 e 1.")
 
     group_column = args.group_column or None
+    time_column = args.time_column or None
     train_frame, test_frame, validation_strategy = split_data(
-        frame, args.target, group_column
+        frame, args.target, group_column, time_column
     )
 
     excluded = DEFAULT_EXCLUDED | {args.target}
+    if time_column:
+        excluded.add(time_column)
     if group_column:
         excluded.add(group_column)
     feature_columns = [column for column in frame.columns if column not in excluded]
@@ -173,6 +225,8 @@ def main() -> None:
         "target": args.target,
         "prediction_horizon_years": 5,
         "validation_strategy": validation_strategy,
+        "training_periods": sorted(train_frame[time_column].dropna().unique().tolist()) if time_column and time_column in train_frame else [],
+        "testing_periods": sorted(test_frame[time_column].dropna().unique().tolist()) if time_column and time_column in test_frame else [],
         "threshold": args.threshold,
         "feature_columns": feature_columns,
         "training_rows": len(train_frame),
