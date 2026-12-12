@@ -745,29 +745,106 @@ button, a { -webkit-tap-highlight-color: transparent; }
 }
 
 
-/* Controles manuais para ajustar a altura da linha do tempo. */
-.timeline-heading-actions { display:flex; align-items:center; gap:9px; }
-.timeline-size-controls { display:flex; align-items:center; gap:4px; }
-.timeline-size-controls button {
-  display:grid;
-  place-items:center;
-  width:28px;
-  height:28px;
-  border:1px solid #465970;
-  border-radius:7px;
-  background:#29384a;
-  color:#dce9f8;
-  padding:0;
+/* Gaveta expressiva (Material Design 3): painel inferior recolhível. */
+.map-shell > .timeline-control.timeline-drawer {
+  left: 18px;
+  bottom: 42px;
+  width: min(430px, calc(100% - 36px));
+  max-height: min(72dvh, 680px);
+  padding: 8px 15px 15px;
+  overflow: hidden;
+  border: 1px solid #52657b;
+  border-radius: 24px;
+  background: #202a37f7;
+  box-shadow: 0 14px 38px #080d1480;
+  transform-origin: bottom left;
+  transition: max-height .42s cubic-bezier(.2,.8,.2,1), border-radius .32s ease, box-shadow .32s ease;
 }
-.timeline-size-controls button:hover:not(:disabled) { background:#3a5069; }
-.timeline-size-controls button:disabled { opacity:.35; cursor:not-allowed; }
-.map-shell > .timeline-control.timeline-size-0 { max-height: min(150px, 22vh) !important; }
-.map-shell > .timeline-control.timeline-size-1 { max-height: min(46dvh, 440px) !important; }
-.map-shell > .timeline-control.timeline-size-2 { max-height: min(68dvh, 650px) !important; }
+.timeline-drawer-handle {
+  display: flex;
+  width: 100%;
+  min-height: 34px;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  border: 0;
+  border-radius: 14px;
+  padding: 2px 8px 8px;
+  color: #c5d5e8;
+  background: transparent;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.timeline-drawer-handle:hover { background: #ffffff0a; }
+.timeline-drawer-grip {
+  position: absolute;
+  top: 9px;
+  left: 50%;
+  width: 34px;
+  height: 4px;
+  border-radius: 99px;
+  background: #8295aa;
+  transform: translateX(-50%);
+}
+.timeline-drawer-hint {
+  margin-top: 8px;
+  color: #aebfd2;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: .35px;
+}
+.timeline-drawer-handle svg { margin-top: 7px; }
+.timeline-drawer-content {
+  max-height: calc(72dvh - 54px);
+  overflow-x: hidden;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #60758c transparent;
+  transition: opacity .24s ease, transform .32s cubic-bezier(.2,.8,.2,1);
+}
+.timeline-drawer.is-collapsed {
+  max-height: 58px !important;
+  padding-bottom: 5px;
+  border-radius: 22px;
+}
+.timeline-drawer.is-collapsed .timeline-drawer-content {
+  max-height: 0;
+  overflow: hidden;
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(12px);
+}
+.timeline-drawer.is-open .timeline-drawer-content {
+  opacity: 1;
+  transform: translateY(0);
+}
+.timeline-drawer.is-open .timeline-drawer-hint { display: none; }
+.timeline-drawer.is-open .timeline-drawer-handle { min-height: 23px; padding-bottom: 5px; }
+.timeline-drawer.is-open .timeline-drawer-handle svg { margin-top: 0; }
+.timeline-drawer.is-open .timeline-drawer-grip { top: 8px; }
 @media (max-width: 760px) {
-  .map-shell > .timeline-control.timeline-size-0 { max-height: min(150px, 22dvh) !important; }
-  .map-shell > .timeline-control.timeline-size-1 { max-height: min(49dvh, 440px) !important; }
-  .map-shell > .timeline-control.timeline-size-2 { max-height: min(68dvh, 620px) !important; }
-  .timeline-size-controls button { width:30px; height:30px; }
-  .timeline-heading-actions { gap:6px; }
+  .map-shell > .timeline-control.timeline-drawer {
+    left: 0;
+    right: 0;
+    bottom: 0;
+    width: 100%;
+    max-height: min(72dvh, 680px);
+    margin: 0 !important;
+    padding: 8px 15px calc(12px + env(safe-area-inset-bottom)) !important;
+    border: 1px solid #52657b;
+    border-bottom: 0;
+    border-radius: 26px 26px 0 0;
+    box-shadow: 0 -12px 34px #080d1460;
+  }
+  .map-shell > .timeline-control.timeline-drawer.is-collapsed {
+    max-height: calc(66px + env(safe-area-inset-bottom)) !important;
+    padding-bottom: calc(5px + env(safe-area-inset-bottom)) !important;
+  }
+  .timeline-drawer-content { max-height: calc(72dvh - 58px); }
+  .timeline-drawer.is-open .timeline-drawer-content { max-height: calc(72dvh - 58px); }
+  .timeline-drawer-handle { min-height: 38px; }
+  .timeline-drawer.is-open .timeline-drawer-handle { min-height: 25px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .timeline-drawer, .timeline-drawer-content, .timeline-drawer-handle { transition: none !important; }
 }
