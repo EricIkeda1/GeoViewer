@@ -743,3 +743,31 @@ button, a { -webkit-tap-highlight-color: transparent; }
     max-height: 52dvh !important;
   }
 }
+
+
+/* Controles manuais para ajustar a altura da linha do tempo. */
+.timeline-heading-actions { display:flex; align-items:center; gap:9px; }
+.timeline-size-controls { display:flex; align-items:center; gap:4px; }
+.timeline-size-controls button {
+  display:grid;
+  place-items:center;
+  width:28px;
+  height:28px;
+  border:1px solid #465970;
+  border-radius:7px;
+  background:#29384a;
+  color:#dce9f8;
+  padding:0;
+}
+.timeline-size-controls button:hover:not(:disabled) { background:#3a5069; }
+.timeline-size-controls button:disabled { opacity:.35; cursor:not-allowed; }
+.map-shell > .timeline-control.timeline-size-0 { max-height: min(150px, 22vh) !important; }
+.map-shell > .timeline-control.timeline-size-1 { max-height: min(46dvh, 440px) !important; }
+.map-shell > .timeline-control.timeline-size-2 { max-height: min(68dvh, 650px) !important; }
+@media (max-width: 760px) {
+  .map-shell > .timeline-control.timeline-size-0 { max-height: min(150px, 22dvh) !important; }
+  .map-shell > .timeline-control.timeline-size-1 { max-height: min(49dvh, 440px) !important; }
+  .map-shell > .timeline-control.timeline-size-2 { max-height: min(68dvh, 620px) !important; }
+  .timeline-size-controls button { width:30px; height:30px; }
+  .timeline-heading-actions { gap:6px; }
+}
