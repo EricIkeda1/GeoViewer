@@ -37,6 +37,20 @@ O resultado esperado é uma plataforma geoespacial modular, na qual frontend, AP
 
 As projeções não substituem estudos técnicos, instrumentos oficiais de planejamento urbano ou levantamentos cadastrais. O projeto tem caráter experimental e demonstrativo, com potencial de apoiar análises exploratórias e a comunicação de informações territoriais.
 
+## Interface da plataforma
+
+O GeoViewer possui uma interface cartográfica responsiva, organizada para desktop e dispositivos móveis. No desktop, o painel lateral reúne as camadas carregadas, a importação de arquivos GeoJSON e a consulta de atributos, enquanto o mapa ocupa a área principal da tela. No celular, os controles são reorganizados para preservar a área de visualização do mapa e facilitar o acesso ao painel e à linha do tempo.
+
+A linha do tempo **Evolução urbana** permite selecionar o ano exibido, acompanhar a disponibilidade dos dados daquele período e consultar indicadores das camadas representadas, como ocupação urbana, água e ruas do OpenStreetMap. A legenda identifica a camada vetorial ativa e o limite municipal utilizado como referência.
+
+### Visualização em desktop
+
+![GeoViewer em desktop: painel de camadas, mapa de Ibiporã e linha do tempo da evolução urbana](https://github.com/user-attachments/assets/e6dd6a50-8311-4811-a2f5-1f576aaff01b)
+
+### Visualização em dispositivos móveis
+
+![GeoViewer em dispositivo móvel: mapa responsivo e painel da evolução urbana](https://github.com/user-attachments/assets/7e92c0f4-8d2f-4677-a072-1669536c0bfa)
+
 ## Funcionalidades
 
 - Mapa interativo com zoom e navegação.
@@ -231,7 +245,3 @@ O GeoViewer está evoluindo para uma plataforma experimental de inteligência ge
 A coleta automatizada está documentada em [backend/data_sources/README.md](backend/data_sources/README.md). O script consulta a série MapBiomas Collection 11 (1985-2025, classe urbana 24, resolução de 30 m) pelo Google Earth Engine e utiliza o limite municipal do IBGE para Ibiporã. A execução requer autenticação e um projeto Google Earth Engine configurado pelo usuário.
 
 A comparação dos algoritmos será feita no mesmo período histórico reservado para teste. O pipeline prioriza holdout temporal e espacial quando o CSV contém `observation_year` e `spatial_group`. O repositório contém a integração, mas os dados ainda precisam ser efetivamente coletados e os modelos treinados; portanto, ainda não há métricas nem previsões reais.
-
-<img width="1919" height="907" alt="Imagem do ChatGPT 11 de dez  de 2026, 23_23_02" src="https://github.com/user-attachments/assets/e6dd6a50-8311-4811-a2f5-1f576aaff01b" />
-<img width="338" height="752" alt="Imagem do ChatGPT 11 de dez  de 2026, 23_23_09" src="https://github.com/user-attachments/assets/7e92c0f4-8d2f-4677-a072-1669536c0bfa" />
-
