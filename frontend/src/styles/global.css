@@ -849,3 +849,22 @@ button, a { -webkit-tap-highlight-color: transparent; }
 @media (prefers-reduced-motion: reduce) {
   .timeline-drawer, .timeline-drawer-content, .timeline-drawer-handle { transition: none !important; }
 }
+
+
+/* Desktop: a linha do tempo flutua sobre o mapa, sem reservar uma faixa vazia abaixo. */
+@media (min-width: 761px) {
+  .map-shell > .timeline-control.timeline-drawer {
+    position: absolute;
+    left: 18px;
+    right: auto;
+    bottom: 18px;
+    width: min(430px, calc(100% - 36px));
+    margin: 0;
+    z-index: 1100;
+  }
+  .map-shell > .leaflet-container {
+    flex: 1 1 0;
+    min-height: 0;
+    height: 100%;
+  }
+}
