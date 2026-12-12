@@ -239,6 +239,12 @@ export default function MapView({ data, onLocate, year, onYearChange }: Props) {
   return (
     <div className="map-shell">
       <MapContainer center={[-23.269, -51.048]} zoom={13} minZoom={3} maxZoom={20} zoomControl={false} scrollWheelZoom className="leaflet-map">
+        {/* Base atual de referência: mantém o mapa visível mesmo sem previsão para anos futuros. */}
+        <TileLayer
+          url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+          attribution="© OpenStreetMap contributors · base atual de referência, não histórica"
+          maxZoom={19}
+        />
         <DynamicZoomLimit maxZoom={year === 2021 ? 20 : superResolutionAvailable && showSuperResolution ? 16 : year >= 2015 ? 14 : 12} />
         {year === 2021 && <IbiporaOrthoLayer />}
         {superResolutionAvailable && showSuperResolution && year !== 2021 && <TileLayer key={'super-resolution-' + year} url={API_BASE + '/timeline/' + year + '/super-resolution/{z}/{x}/{y}.png'} attribution='Reconstrução por IA: ESA OpenSR SEN2-SR · Sentinel-2' maxNativeZoom={16} maxZoom={20} opacity={1} />}
