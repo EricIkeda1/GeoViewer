@@ -90,7 +90,7 @@ docker compose -f fullstack/docker-compose.yml logs -f backend
 docker compose -f fullstack/docker-compose.yml down
 
 # Reconstruir as imagens após mudanças nas dependências ou Dockerfiles
-docker compose up --build
+docker compose -f fullstack/docker-compose.yml up --build
 ```
 
 ### Google Earth Engine no Docker
