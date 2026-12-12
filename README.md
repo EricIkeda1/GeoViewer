@@ -1,6 +1,41 @@
 # GeoViewer
 
-Visualizador web de dados cartográficos e geoespaciais, desenvolvido com React, TypeScript, Vite e Leaflet.
+**Plataforma web de visualização, exploração e análise da evolução territorial de Ibiporã (PR).**
+
+O GeoViewer é um projeto full stack que reúne cartografia digital, séries históricas, imagens de satélite, dados geoespaciais e experimentos de inteligência artificial em uma interface interativa. A plataforma foi concebida para permitir que o usuário explore o território municipal em diferentes períodos, visualize camadas temáticas sobre o mapa e acompanhe transformações na ocupação urbana e nos elementos da paisagem.
+
+## Objetivo do projeto
+
+O objetivo principal do GeoViewer é **organizar e tornar acessíveis informações geográficas de Ibiporã em uma experiência visual, temporal e comparável**, apoiando a compreensão de como o município se transformou e oferecendo uma base tecnológica para estudos exploratórios sobre sua expansão urbana.
+
+A plataforma busca ir além de um mapa estático. A proposta é combinar dados de diferentes fontes e períodos em um ambiente no qual seja possível navegar pelo território, selecionar anos, ativar camadas e observar diferenças entre registros históricos e a configuração atual de referência. Com isso, o projeto pretende facilitar a leitura espacial das mudanças municipais e demonstrar como tecnologias web, geoprocessamento e aprendizado de máquina podem ser integradas em uma ferramenta de inteligência geográfica.
+
+### O que a plataforma pretende oferecer
+
+- **Exploração cartográfica:** navegar pelo mapa de Ibiporã, aproximar ou afastar a visualização, centralizar o município e consultar feições geográficas.
+- **Visualização de dados próprios:** importar arquivos GeoJSON, carregar geometrias no mapa e inspecionar seus atributos, permitindo utilizar bases cartográficas preparadas externamente.
+- **Análise temporal:** selecionar anos na linha do tempo para consultar as camadas históricas disponíveis e acompanhar a evolução territorial ao longo do período documentado.
+- **Comparação temática:** visualizar informações de ocupação urbana, água e, quando houver dados históricos válidos, elementos da malha viária. A disponibilidade depende dos arquivos e das fontes existentes para cada ano.
+- **Contextualização por imagens:** consultar imagens de satélite históricas disponibilizadas pelas fontes integradas e utilizar a cartografia atual como referência visual, sem confundir a base atual com um registro histórico.
+- **Indicadores de camada:** apresentar contagens e informações de disponibilidade das feições carregadas para o ano selecionado, ajudando a interpretar o conteúdo exibido.
+- **Experimentos de expansão urbana:** preparar dados históricos e desenvolver modelos que estimem áreas com maior probabilidade de urbanização em um horizonte futuro, com cenários exploratórios e validação contra dados observados.
+- **Acesso em diferentes dispositivos:** oferecer uma interface responsiva para desktop e dispositivos móveis.
+
+### Escopo geográfico e temporal
+
+O foco inicial é o município de **Ibiporã, Paraná**, utilizando o limite municipal oficial do IBGE como referência espacial. A integração com MapBiomas permite trabalhar com informações anuais de cobertura e uso da terra no período de 1985 a 2025; outras camadas, como imagens de satélite e snapshots históricos do OpenStreetMap, possuem períodos de cobertura e condições próprias.
+
+A linha do tempo não significa que todas as fontes tenham dados para todos os anos. Quando uma camada não está disponível, a interface deve informar essa condição em vez de apresentar dados inventados ou tratar a cartografia atual como se fosse histórica.
+
+### Resultado esperado
+
+O resultado esperado é uma plataforma geoespacial modular, na qual frontend, API e rotinas de dados trabalhem em conjunto para transformar arquivos e fontes cartográficas em informação visual compreensível. Em sua evolução, o GeoViewer deverá permitir não apenas observar mudanças já registradas, mas também explorar cenários futuros de expansão urbana, sempre distinguindo claramente:
+
+1. **Observação histórica:** informação proveniente de uma fonte e de um período identificáveis.
+2. **Referência atual:** mapa ou camada contemporânea utilizada para orientação espacial.
+3. **Projeção experimental:** resultado de modelo computacional, condicionado aos dados, hipóteses e limitações do treinamento.
+
+As projeções não substituem estudos técnicos, instrumentos oficiais de planejamento urbano ou levantamentos cadastrais. O projeto tem caráter experimental e demonstrativo, com potencial de apoiar análises exploratórias e a comunicação de informações territoriais.
 
 ## Funcionalidades
 
