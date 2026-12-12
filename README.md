@@ -37,19 +37,25 @@ O resultado esperado é uma plataforma geoespacial modular, na qual frontend, AP
 
 As projeções não substituem estudos técnicos, instrumentos oficiais de planejamento urbano ou levantamentos cadastrais. O projeto tem caráter experimental e demonstrativo, com potencial de apoiar análises exploratórias e a comunicação de informações territoriais.
 
-## Interface da plataforma
+## Interface e experiência de uso
 
-O GeoViewer possui uma interface cartográfica responsiva, organizada para desktop e dispositivos móveis. No desktop, o painel lateral reúne as camadas carregadas, a importação de arquivos GeoJSON e a consulta de atributos, enquanto o mapa ocupa a área principal da tela. No celular, os controles são reorganizados para preservar a área de visualização do mapa e facilitar o acesso ao painel e à linha do tempo.
+O GeoViewer foi desenvolvido para adaptar a exploração cartográfica a diferentes tamanhos de tela, mantendo o mapa como elemento central da experiência.
 
-A linha do tempo **Evolução urbana** permite selecionar o ano exibido, acompanhar a disponibilidade dos dados daquele período e consultar indicadores das camadas representadas, como ocupação urbana, água e ruas do OpenStreetMap. A legenda identifica a camada vetorial ativa e o limite municipal utilizado como referência.
+| Desktop | Dispositivo móvel |
+|:---:|:---:|
+| **Visão ampla do território**<br>Painel lateral para gerenciar camadas, importar GeoJSON e consultar atributos. | **Navegação responsiva**<br>Controles reorganizados e linha do tempo adaptada à tela menor. |
+| <img src="https://github.com/user-attachments/assets/e6dd6a50-8311-4811-a2f5-1f576aaff01b" alt="GeoViewer em desktop, com painel de camadas, mapa de Ibiporã e linha do tempo" width="100%"> | <img src="https://github.com/user-attachments/assets/7e92c0f4-8d2f-4677-a072-1669536c0bfa" alt="GeoViewer em dispositivo móvel, com mapa e painel da evolução urbana" width="230"> |
 
-### Visualização em desktop
+### Recursos presentes na interface
 
-![GeoViewer em desktop: painel de camadas, mapa de Ibiporã e linha do tempo da evolução urbana](https://github.com/user-attachments/assets/e6dd6a50-8311-4811-a2f5-1f576aaff01b)
+- **Mapa interativo:** navegação pelo território, zoom e centralização de Ibiporã.
+- **Gerenciamento de camadas:** visualização das camadas carregadas e importação de arquivos GeoJSON.
+- **Consulta de atributos:** inspeção das informações associadas às feições geográficas.
+- **Linha do tempo:** seleção do ano para visualizar as camadas históricas disponíveis.
+- **Indicadores:** contagem de feições de ocupação urbana, água e ruas, conforme os dados disponíveis para o período.
+- **Legenda e referências:** identificação da camada vetorial ativa e do limite municipal utilizado como referência.
 
-### Visualização em dispositivos móveis
-
-![GeoViewer em dispositivo móvel: mapa responsivo e painel da evolução urbana](https://github.com/user-attachments/assets/7e92c0f4-8d2f-4677-a072-1669536c0bfa)
+> A disponibilidade das informações varia conforme a fonte e o ano. A cartografia atual de referência não deve ser interpretada como registro histórico.
 
 ## Funcionalidades
 
