@@ -9,7 +9,7 @@ function App() {
   const [data, setData] = useState<MapData | null>(null)
   const [selectedYear, setSelectedYear] = useState(2025)
   const [fileName, setFileName] = useState('')
-  const [sidebarOpen, setSidebarOpen] = useState(true)
+  const [sidebarOpen, setSidebarOpen] = useState(() => !window.matchMedia('(max-width: 760px)').matches)
   const [search, setSearch] = useState('')
   const [activeTab, setActiveTab] = useState<'layers' | 'data'>('layers')
   const [message, setMessage] = useState('')
