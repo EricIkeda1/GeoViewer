@@ -1,5 +1,5 @@
-import { useMemo } from 'react'
-import { CalendarRange, TrendingUp } from 'lucide-react'
+import { useMemo, useState } from 'react'
+import { CalendarRange, TrendingUp, Minus, Plus } from 'lucide-react'
 
 type Props = {
   year: number
@@ -51,15 +51,22 @@ export default function TimelineControl({
     [year],
   )
   const hasAnyLayer = layerAvailable || waterAvailable || roadsAvailable
+  const [panelSize, setPanelSize] = useState(1)
 
   return (
-    <section className="timeline-control" aria-label="Linha do tempo da expansão urbana">
+    <section className={`timeline-control timeline-size-${panelSize}`} aria-label="Linha do tempo da expansão urbana">
       <div className="timeline-heading">
         <div className="timeline-title">
           <span className="timeline-icon"><CalendarRange size={17} /></span>
           <div><strong>Evolução urbana</strong><small>Ibiporã · Paraná</small></div>
         </div>
-        <div className={year <= LAST_OBSERVED_YEAR ? 'timeline-period historical' : 'timeline-period forecast'}><span />{periodLabel}</div>
+        <div className="timeline-heading-actions">
+          <div className={year <= LAST_OBSERVED_YEAR ? 'timeline-period historical' : 'timeline-period forecast'}><span />{periodLabel}</div>
+          <div className="timeline-size-controls" aria-label="Tamanho do painel Evolução urbana">
+            <button type="button" onClick={() => setPanelSize((size) => Math.max(0, size - 1))} disabled={panelSize === 0} aria-label="Diminuir painel" title="Diminuir painel"><Minus size={14} /></button>
+            <button type="button" onClick={() => setPanelSize((size) => Math.min(2, size + 1))} disabled={panelSize === 2} aria-label="Aumentar painel" title="Aumentar painel"><Plus size={14} /></button>
+          </div>
+        </div>
       </div>
 
       <div className="timeline-year-row"><span>ANO SELECIONADO</span><strong>{year}</strong></div>
