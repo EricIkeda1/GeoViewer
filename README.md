@@ -31,18 +31,18 @@ O projeto está separado em duas aplicações principais:
 
 ```text
 GeoViewer/
+├── fullstack/
+│   ├── docker-compose.yml
+│   ├── backend/
+│   │   └── Dockerfile
+│   └── frontend/
+│       └── Dockerfile
 ├── frontend/
 │   ├── public/
 │   │   └── data/
 │   ├── src/
-│   │   ├── components/
-│   │   ├── styles/
-│   │   ├── types/
-│   │   ├── App.tsx
-│   │   └── main.tsx
 │   ├── index.html
 │   ├── package.json
-│   ├── tsconfig*.json
 │   └── vite.config.ts
 ├── backend/
 │   ├── app/
@@ -52,8 +52,12 @@ GeoViewer/
 ├── data/
 │   ├── processed/
 │   └── README.md
+├── .dockerignore
+├── .gitignore
 └── README.md
 ```
+
+A pasta `fullstack/` concentra somente a configuração de execução conjunta com Docker Compose e os Dockerfiles. O código das aplicações continua separado em `frontend/` e `backend/`.
 
 ## Executar com Docker (recomendado)
 
