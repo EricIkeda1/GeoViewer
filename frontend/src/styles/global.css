@@ -578,3 +578,37 @@ button, a { -webkit-tap-highlight-color: transparent; }
   .map-shell > .timeline-control .timeline-comparison,
   .map-shell > .timeline-control .timeline-layer-summary { display: none; }
 }
+
+
+/* Mobile: quando fechado, o painel sai completamente do layout (não reserva largura). */
+@media (max-width: 760px) {
+  .workspace.sidebar-is-closed > .sidebar,
+  .workspace.sidebar-is-closed > aside.sidebar {
+    display: none !important;
+  }
+  .workspace.sidebar-is-closed > .map-area {
+    display: flex !important;
+    flex: 1 1 100% !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+  }
+  .workspace.sidebar-is-open > .sidebar {
+    display: flex !important;
+    position: absolute !important;
+    inset: 0 auto 0 0 !important;
+    width: min(320px, 86vw) !important;
+    min-width: min(320px, 86vw) !important;
+    max-width: 86vw !important;
+    height: 100% !important;
+    z-index: 1200 !important;
+    transform: translateX(0) !important;
+    opacity: 1 !important;
+    visibility: visible !important;
+    box-shadow: 14px 0 34px #050a11a8 !important;
+  }
+  .workspace.sidebar-is-open > .map-area {
+    width: 100% !important;
+    min-width: 0 !important;
+  }
+}
