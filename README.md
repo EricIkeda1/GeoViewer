@@ -231,3 +231,7 @@ O GeoViewer está evoluindo para uma plataforma experimental de inteligência ge
 A coleta automatizada está documentada em [backend/data_sources/README.md](backend/data_sources/README.md). O script consulta a série MapBiomas Collection 11 (1985-2025, classe urbana 24, resolução de 30 m) pelo Google Earth Engine e utiliza o limite municipal do IBGE para Ibiporã. A execução requer autenticação e um projeto Google Earth Engine configurado pelo usuário.
 
 A comparação dos algoritmos será feita no mesmo período histórico reservado para teste. O pipeline prioriza holdout temporal e espacial quando o CSV contém `observation_year` e `spatial_group`. O repositório contém a integração, mas os dados ainda precisam ser efetivamente coletados e os modelos treinados; portanto, ainda não há métricas nem previsões reais.
+
+<img width="1919" height="907" alt="Imagem do ChatGPT 11 de dez  de 2026, 23_23_02" src="https://github.com/user-attachments/assets/e6dd6a50-8311-4811-a2f5-1f576aaff01b" />
+<img width="338" height="752" alt="Imagem do ChatGPT 11 de dez  de 2026, 23_23_09" src="https://github.com/user-attachments/assets/7e92c0f4-8d2f-4677-a072-1669536c0bfa" />
+
