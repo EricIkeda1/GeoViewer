@@ -60,7 +60,6 @@ export default function TimelineControl({
         <span className="timeline-drawer-hint">{drawerOpen ? "Evolução urbana" : "Explorar evolução urbana"}</span>
         {drawerOpen ? <ChevronDown size={17} /> : <ChevronUp size={17} />}
       </button>
-      <div className="timeline-drawer-content">
       <div className="timeline-heading">
         <div className="timeline-title">
           <span className="timeline-icon"><CalendarRange size={17} /></span>
@@ -85,13 +84,6 @@ export default function TimelineControl({
       />
       <div className="timeline-years"><span>1985</span><span>2000</span><span>2015</span><span>2025</span><span>2030</span></div>
 
-      {year > LAST_OBSERVED_YEAR && <label className="timeline-scenario-picker">CENÁRIO DE EXPANSÃO
-        <select value={forecastScenario} onChange={(event) => onForecastScenarioChange(event.target.value as 'controlled' | 'trend' | 'accelerated')}>
-          <option value="controlled">Crescimento controlado</option>
-          <option value="trend">Tendência histórica</option>
-          <option value="accelerated">Crescimento acelerado</option>
-        </select>
-      </label>}
       <div className="timeline-metrics">
         <span>{loading ? `Consultando backend para ${year}…` : loadError ? 'Falha ao consultar API' : `Ano aplicado ao mapa: ${year}`}</span>
         <span>{hasAnyLayer ? 'Dados do período disponíveis' : 'Dados deste ano não encontrados'}</span>
@@ -101,25 +93,34 @@ export default function TimelineControl({
         <span className={waterAvailable ? 'available water' : ''}>● Água ({waterFeatureCount.toLocaleString('pt-BR')})</span>
         <span className={roadsAvailable ? 'available roads' : ''}>● Ruas OSM ({roadFeatureCount.toLocaleString('pt-BR')})</span>
       </div>
-      <div className="timeline-comparison">
-        <div><span>URBANIZAÇÃO</span><strong>{difference(urbanFeatureCount, previousUrbanCount)}</strong></div>
-        <div><span>ÁGUA</span><strong>{difference(waterFeatureCount, previousWaterCount)}</strong></div>
-        <small>Diferença em relação ao ano consultado imediatamente antes; quantidade de feições, não área territorial.</small>
-      </div>
-      <div className="timeline-status">
-        <TrendingUp size={15} />
-        <p>
-          {loadError
-            ? 'Não foi possível consultar os dados no backend. Confira se a API está em execução.'
-            : year > LAST_OBSERVED_YEAR
-              ? forecastAvailable
-                ? 'Cenário experimental de expansão; não representa edificações reais.'
-                : 'Sem projeção disponível: o modelo ainda precisa ser treinado e validado.'
-              : hasAnyLayer
-                ? 'As camadas exibidas correspondem ao ano selecionado. Ruas e mapa-base atuais não representam esse período histórico.'
-                : 'O ano selecionado mudou, mas não há GeoJSON publicado para uma ou mais camadas deste período.'}
-        </p>
-      </div>
+
+      <div className="timeline-drawer-content">
+        {year > LAST_OBSERVED_YEAR && <label className="timeline-scenario-picker">CENÁRIO DE EXPANSÃO
+          <select value={forecastScenario} onChange={(event) => onForecastScenarioChange(event.target.value as 'controlled' | 'trend' | 'accelerated')}>
+            <option value="controlled">Crescimento controlado</option>
+            <option value="trend">Tendência histórica</option>
+            <option value="accelerated">Crescimento acelerado</option>
+          </select>
+        </label>}
+        <div className="timeline-comparison">
+          <div><span>URBANIZAÇÃO</span><strong>{difference(urbanFeatureCount, previousUrbanCount)}</strong></div>
+          <div><span>ÁGUA</span><strong>{difference(waterFeatureCount, previousWaterCount)}</strong></div>
+          <small>Diferença em relação ao ano consultado imediatamente antes; quantidade de feições, não área territorial.</small>
+        </div>
+        <div className="timeline-status">
+          <TrendingUp size={15} />
+          <p>
+            {loadError
+              ? 'Não foi possível consultar os dados no backend. Confira se a API está em execução.'
+              : year > LAST_OBSERVED_YEAR
+                ? forecastAvailable
+                  ? 'Cenário experimental de expansão; não representa edificações reais.'
+                  : 'Sem projeção disponível: o modelo ainda precisa ser treinado e validado.'
+                : hasAnyLayer
+                  ? 'As camadas exibidas correspondem ao ano selecionado. Ruas e mapa-base atuais não representam esse período histórico.'
+                  : 'O ano selecionado mudou, mas não há GeoJSON publicado para uma ou mais camadas deste período.'}
+          </p>
+        </div>
       </div>
     </section>
   )
