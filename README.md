@@ -62,10 +62,10 @@ Requisitos: Docker Desktop instalado e em execução, com Docker Compose dispon�
 Na raiz do repositório, execute:
 
 ```bash
-docker compose up --build
+docker compose -f fullstack/docker-compose.yml up --build
 ```
 
-O Compose inicia os dois serviços:
+A configuração de orquestração e os Dockerfiles ficam em `fullstack/`. Execute os comandos a partir da raiz do repositório, informando o arquivo Compose. O Compose inicia os dois serviços:
 
 - **Frontend:** http://localhost:5173
 - **Backend / API:** http://localhost:8000
@@ -78,16 +78,16 @@ O frontend usa `VITE_API_URL=http://localhost:8000` para acessar a API pelo nave
 
 ```bash
 # Ver os serviços e seus estados
-docker compose ps
+docker compose -f fullstack/docker-compose.yml ps
 
 # Acompanhar os logs
-docker compose logs -f
+docker compose -f fullstack/docker-compose.yml logs -f
 
 # Acompanhar apenas a API
-docker compose logs -f backend
+docker compose -f fullstack/docker-compose.yml logs -f backend
 
 # Parar os serviços
-docker compose down
+docker compose -f fullstack/docker-compose.yml down
 
 # Reconstruir as imagens após mudanças nas dependências ou Dockerfiles
 docker compose up --build
@@ -100,7 +100,7 @@ O arquivo `backend/.env` continua sendo a configuração local da API. Crie-o a 
 Para autenticar o Earth Engine dentro do container:
 
 ```bash
-docker compose run --rm backend earthengine authenticate
+docker compose -f fullstack/docker-compose.yml run --rm backend earthengine authenticate
 ```
 
 As credenciais ficam em `.docker/earthengine` no computador e são montadas no container; essa pasta está ignorada pelo Git. A autenticação é necessária para os recursos que consultam o Google Earth Engine. O endpoint `/health` e as funcionalidades que não dependem do Earth Engine podem iniciar sem ela.
