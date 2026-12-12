@@ -652,3 +652,29 @@ button, a { -webkit-tap-highlight-color: transparent; }
 @media (max-width: 420px) {
   .map-legend { top: 50px !important; max-width: 176px !important; }
 }
+
+
+/* Mobile: legenda imediatamente acima dos créditos/atribuição do mapa. */
+@media (max-width: 760px) {
+  .map-shell > .map-legend {
+    top: auto !important;
+    bottom: 30px !important;
+    left: 8px !important;
+    right: auto !important;
+    max-width: min(210px, calc(100% - 16px)) !important;
+    z-index: 650 !important;
+    margin: 0 !important;
+  }
+  .map-shell .leaflet-control-attribution {
+    z-index: 600 !important;
+    max-width: calc(100% - 8px);
+    font-size: 8px;
+    line-height: 1.25;
+  }
+}
+@media (max-width: 420px) {
+  .map-shell > .map-legend {
+    bottom: 34px !important;
+    max-width: min(190px, calc(100% - 16px)) !important;
+  }
+}
