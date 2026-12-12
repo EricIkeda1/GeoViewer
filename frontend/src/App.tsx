@@ -98,7 +98,7 @@ function App() {
       </header>
 
       <section className={`workspace ${sidebarOpen ? 'sidebar-is-open' : 'sidebar-is-closed'}`}>
-        <aside className={`sidebar ${sidebarOpen ? 'sidebar-visible' : 'sidebar-hidden'}`} aria-hidden={!sidebarOpen}>
+        <aside className={`sidebar ${sidebarOpen ? 'sidebar-visible' : 'sidebar-hidden'}`} aria-hidden={!sidebarOpen} style={!sidebarOpen && window.matchMedia('(max-width: 760px)').matches ? { display: 'none' } : undefined}>
           <div className="sidebar-heading">
             <div><span className="eyebrow">ÁREA DE TRABALHO</span><h1>Explorar mapa</h1><p className="workspace-subtitle">Gerencie camadas e inspecione atributos.</p></div>
             <button className="icon-button collapse-button" onClick={() => setSidebarOpen(false)} aria-label="Recolher painel"><PanelLeftClose size={18} /></button>
