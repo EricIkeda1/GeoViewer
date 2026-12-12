@@ -678,3 +678,12 @@ button, a { -webkit-tap-highlight-color: transparent; }
     max-width: min(190px, calc(100% - 16px)) !important;
   }
 }
+
+
+/* Mobile: remover controles redundantes que ocupam a área cartográfica. */
+@media (max-width: 760px) {
+  .map-area > .reopen-sidebar,
+  .map-area > .map-info {
+    display: none !important;
+  }
+}
