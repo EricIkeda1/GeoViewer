@@ -55,6 +55,58 @@ GeoViewer/
 └── README.md
 ```
 
+## Executar com Docker (recomendado)
+
+Requisitos: Docker Desktop instalado e em execução, com Docker Compose disponível.
+
+Na raiz do repositório, execute:
+
+```bash
+docker compose up --build
+```
+
+O Compose inicia os dois serviços:
+
+- **Frontend:** http://localhost:5173
+- **Backend / API:** http://localhost:8000
+- **Documentação da API:** http://localhost:8000/docs
+- **Health check:** http://localhost:8000/health
+
+O frontend usa `VITE_API_URL=http://localhost:8000` para acessar a API pelo navegador. O código-fonte fica montado nos containers para permitir desenvolvimento com recarga automática.
+
+### Comandos úteis
+
+```bash
+# Ver os serviços e seus estados
+docker compose ps
+
+# Acompanhar os logs
+docker compose logs -f
+
+# Acompanhar apenas a API
+docker compose logs -f backend
+
+# Parar os serviços
+docker compose down
+
+# Reconstruir as imagens após mudanças nas dependências ou Dockerfiles
+docker compose up --build
+```
+
+### Google Earth Engine no Docker
+
+O arquivo `backend/.env` continua sendo a configuração local da API. Crie-o a partir de `backend/.env.example` e informe seu `EE_PROJECT_ID`. O Compose carrega esse arquivo quando ele existe.
+
+Para autenticar o Earth Engine dentro do container:
+
+```bash
+docker compose run --rm backend earthengine authenticate
+```
+
+As credenciais ficam em `.docker/earthengine` no computador e são montadas no container; essa pasta está ignorada pelo Git. A autenticação é necessária para os recursos que consultam o Google Earth Engine. O endpoint `/health` e as funcionalidades que não dependem do Earth Engine podem iniciar sem ela.
+
+Os dados em `frontend/public/data` são compartilhados com a API em modo somente leitura. Arquivos locais de dados e artefatos do backend permanecem no projeto, fora da imagem, para não serem apagados quando os containers forem recriados.
+
 ## Como executar o frontend
 
 Requisitos: Node.js 20 ou superior e npm.
