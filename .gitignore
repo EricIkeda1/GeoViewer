@@ -13,3 +13,5 @@ data/raw/
 # Produtos intermediários de super-resolução (não versionar GeoTIFFs pesados)
 backend/data/raw/super_resolution/
 backend/data/processed/super_resolution/
+# Credenciais locais do Google Earth Engine usadas pelo Docker
+.docker/earthengine/
