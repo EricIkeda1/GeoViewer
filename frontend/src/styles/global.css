@@ -426,3 +426,120 @@ button, a { -webkit-tap-highlight-color: transparent; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
 }
+
+
+/* Layout responsivo: a linha do tempo ocupa uma faixa própria e não cobre o mapa. */
+.map-shell {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+.map-shell > .leaflet-container {
+  flex: 1 1 auto;
+  width: 100%;
+  min-height: 180px;
+}
+.map-shell > .timeline-control {
+  position: relative;
+  inset: auto;
+  z-index: 5;
+  flex: 0 1 auto;
+  width: auto;
+  max-width: none;
+  max-height: min(225px, 34vh);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  margin: 8px 12px 10px;
+  padding: 11px 14px;
+}
+.map-shell > .map-reference-toggle {
+  top: 12px;
+  left: auto;
+  right: 12px;
+  z-index: 6;
+  max-width: min(360px, calc(100% - 24px));
+  white-space: normal;
+  line-height: 1.4;
+  text-align: right;
+}
+.map-shell > .map-year-indicator {
+  top: 12px;
+  right: 12px;
+}
+.map-shell > .timeline-feedback {
+  top: 58px;
+  left: 50%;
+  right: auto;
+  bottom: auto;
+  z-index: 7;
+  width: min(430px, calc(100% - 24px));
+  max-width: none;
+}
+.map-shell > .map-attribution-note {
+  top: 12px;
+  left: 12px;
+  bottom: auto;
+  max-width: min(42%, 360px);
+  white-space: normal;
+  line-height: 1.4;
+}
+.map-shell > .map-legend,
+.map-shell > .map-info {
+  bottom: calc(min(225px, 34vh) + 24px);
+}
+@media (max-width: 760px) {
+  .map-shell > .leaflet-container { min-height: 160px; }
+  .map-shell > .timeline-control {
+    max-height: min(190px, 29vh);
+    margin: 6px 8px calc(7px + env(safe-area-inset-bottom));
+    padding: 9px 11px;
+    border-radius: 10px;
+  }
+  .map-shell > .timeline-control .timeline-year-row { margin: 7px 0 3px; }
+  .map-shell > .timeline-control .timeline-year-row strong { font-size: 19px; }
+  .map-shell > .timeline-control .timeline-status,
+  .map-shell > .timeline-control .timeline-comparison,
+  .map-shell > .timeline-control .timeline-layer-summary { display: none; }
+  .map-shell > .timeline-control .timeline-metrics { margin-top: 6px; font-size: 8px; }
+  .map-shell > .map-reference-toggle {
+    top: 10px;
+    right: 10px;
+    left: auto;
+    bottom: auto;
+    max-width: min(230px, calc(100% - 20px));
+    padding: 6px 8px;
+    font-size: 8px;
+  }
+  .map-shell > .map-year-indicator {
+    top: 10px;
+    left: 10px;
+    right: auto;
+    min-width: 82px;
+    padding: 6px 8px;
+  }
+  .map-shell > .map-year-indicator strong { font-size: 17px; }
+  .map-shell > .map-year-indicator small { max-width: 115px; }
+  .map-shell > .timeline-feedback {
+    top: 54px;
+    left: 8px;
+    right: 8px;
+    bottom: auto;
+    width: auto;
+    padding: 8px 10px;
+  }
+  .map-shell > .map-attribution-note { display: none; }
+  .map-shell > .map-legend,
+  .map-shell > .map-info { bottom: calc(min(190px, 29vh) + 17px); }
+}
+@media (max-width: 420px) {
+  .map-shell > .timeline-control { max-height: min(175px, 27vh); }
+  .map-shell > .timeline-control .timeline-heading { gap: 6px; }
+  .map-shell > .timeline-control .timeline-title { gap: 7px; }
+  .map-shell > .timeline-control .timeline-period { font-size: 8px; }
+  .map-shell > .timeline-control .timeline-metrics { flex-wrap: wrap; }
+  .map-shell > .map-reference-toggle { max-width: 190px; }
+  .map-shell > .map-legend,
+  .map-shell > .map-info { bottom: calc(min(175px, 27vh) + 16px); }
+}
