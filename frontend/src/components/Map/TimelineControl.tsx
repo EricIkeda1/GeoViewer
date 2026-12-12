@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { CalendarRange, TrendingUp, Minus, Plus } from 'lucide-react'
+import { CalendarRange, TrendingUp, ChevronDown, ChevronUp } from 'lucide-react'
 
 type Props = {
   year: number
@@ -51,10 +51,16 @@ export default function TimelineControl({
     [year],
   )
   const hasAnyLayer = layerAvailable || waterAvailable || roadsAvailable
-  const [panelSize, setPanelSize] = useState(1)
+  const [drawerOpen, setDrawerOpen] = useState(true)
 
   return (
-    <section className={`timeline-control timeline-size-${panelSize}`} aria-label="Linha do tempo da expansão urbana">
+    <section className={`timeline-control timeline-drawer ${drawerOpen ? 'is-open' : 'is-collapsed'}`} aria-label="Linha do tempo da expansão urbana">
+      <button className="timeline-drawer-handle" type="button" onClick={() => setDrawerOpen((open) => !open)} aria-expanded={drawerOpen} aria-label={drawerOpen ? "Recolher evolução urbana" : "Expandir evolução urbana"}>
+        <span className="timeline-drawer-grip" />
+        <span className="timeline-drawer-hint">{drawerOpen ? "Evolução urbana" : "Explorar evolução urbana"}</span>
+        {drawerOpen ? <ChevronDown size={17} /> : <ChevronUp size={17} />}
+      </button>
+      <div className="timeline-drawer-content">
       <div className="timeline-heading">
         <div className="timeline-title">
           <span className="timeline-icon"><CalendarRange size={17} /></span>
@@ -62,10 +68,6 @@ export default function TimelineControl({
         </div>
         <div className="timeline-heading-actions">
           <div className={year <= LAST_OBSERVED_YEAR ? 'timeline-period historical' : 'timeline-period forecast'}><span />{periodLabel}</div>
-          <div className="timeline-size-controls" aria-label="Tamanho do painel Evolução urbana">
-            <button type="button" onClick={() => setPanelSize((size) => Math.max(0, size - 1))} disabled={panelSize === 0} aria-label="Diminuir painel" title="Diminuir painel"><Minus size={14} /></button>
-            <button type="button" onClick={() => setPanelSize((size) => Math.min(2, size + 1))} disabled={panelSize === 2} aria-label="Aumentar painel" title="Aumentar painel"><Plus size={14} /></button>
-          </div>
         </div>
       </div>
 
@@ -117,6 +119,7 @@ export default function TimelineControl({
                 ? 'As camadas exibidas correspondem ao ano selecionado. Ruas e mapa-base atuais não representam esse período histórico.'
                 : 'O ano selecionado mudou, mas não há GeoJSON publicado para uma ou mais camadas deste período.'}
         </p>
+      </div>
       </div>
     </section>
   )
