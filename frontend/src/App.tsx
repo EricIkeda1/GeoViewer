@@ -150,7 +150,10 @@ function App() {
             <div className="map-toolbar-right"><span className="map-live"><i /> MAPA ATIVO</span><button className="toolbar-button" onClick={locate}><MapPin size={15} /> <span>Centralizar Ibiporã</span></button></div>
           </div>
           <MapView data={data} onLocate={locate} year={selectedYear} onYearChange={setSelectedYear} />
-          <div className="map-legend"><span className="legend-swatch" /> <span>Camada vetorial ativa</span><span className="legend-divider" /><span>Limite municipal IBGE</span></div>
+          <div className="map-legend" aria-label="Legenda do mapa">
+            <span className="legend-item"><span className="legend-swatch" />Camada vetorial ativa</span>
+            <span className="legend-item"><span className="legend-boundary-swatch" />Limite municipal IBGE</span>
+          </div>
           <div className="map-info"><span>FEIÇÕES</span><strong>{filteredFeatures.toLocaleString('pt-BR')}</strong><span className="map-info-divider" /><span>CAMADAS</span><strong>{data ? 1 : 0}</strong></div>
           {message && <div className="toast" role="status"><Check size={16} />{message}<button onClick={() => setMessage('')} aria-label="Fechar aviso"><X size={15} /></button></div>}
         </section>
